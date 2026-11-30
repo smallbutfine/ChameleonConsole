@@ -9,7 +9,7 @@ type
   TGuiWin = record
     hwnd: pointer;
     gain: ^Double;
-    console: ^Double;
+    console: ^Single;
     params: ^Single;      // pointer to the plugin param array (15 floats)
     vu: ^Double;           // pointer to the DSP VU value (0..1)
     host: pointer;        // clap_host_t*
@@ -24,6 +24,9 @@ type
     dragParam: Integer;
     startY: Integer;
     startVal: Double;
+    downY: Integer;
+    downLabel: Boolean;
+    moved: Boolean;
     stripBuf: pointer;
     bgImg: pointer;
     knobImg: array[0..13] of pointer;
@@ -47,6 +50,36 @@ implementation
 
 {$IFDEF MSWINDOWS}
 uses Windows, SysUtils, hostcb, pngload, IniFiles;
+
+{ Param ranges in the DSP's native units (see ChannelStripDSP). params[] holds
+  these units; the GUI converts the 0..1 drag position to/from them. }
+const
+  ParamRangeMin: array[0..14] of Double = (
+    0, -30, 0, 0, 1000, 0, -15, 0, -15, 500, -15, 0, 0, 0, 0);
+  ParamRangeMax: array[0..14] of Double = (
+    16, 30, 1, 4, 20000, 3, 15, 5, 15, 20000, 15, 1, 1, 1, 1);
+
+function NormFromParam(idx: Integer; val: Double): Double;
+var r: Double;
+begin
+  if (idx<0) or (idx>14) then
+  begin if val<0 then r:=0 else if val>1 then r:=1 else r:=val; Exit(r); end;
+  r := (val - ParamRangeMin[idx]) / (ParamRangeMax[idx] - ParamRangeMin[idx]);
+  if r<0 then r:=0 else if r>1 then r:=1;
+  Result:=r;
+end;
+
+function ParamFromNorm(idx: Integer; norm: Double): Double;
+begin
+  if norm<0 then norm:=0 else if norm>1 then norm:=1;
+  if (idx<0) or (idx>14) then Exit(norm);
+  Result := ParamRangeMin[idx] + norm * (ParamRangeMax[idx] - ParamRangeMin[idx]);
+end;
+
+{ VU_Value is dB in [-40,+6]; map to 0..1 for the needle. }
+function NormFromDb(db: Double): Double;
+var r: Double;
+begin r := (db + 40.0) / 46.0; if r<0 then r:=0 else if r>1 then r:=1; Result:=r; end;
 
 const
   GWLP_USERDATA = -21;
@@ -278,7 +311,7 @@ begin
       GetObject(HBITMAP(gw^.knobBmps[i]), SizeOf(BITMAP), @bm);
       frames := bm.bmHeight div bm.bmWidth; if frames < 1 then frames := 1;
       if gw^.params <> nil then
-        knobFrame := Round(ApplyCurve(Clamp01(PSampleF(gw^.params)[KnobLayout[i].param]), gw^.knobCurve[i]) * (frames-1))
+        knobFrame := Round(ApplyCurve(NormFromParam(KnobLayout[i].param, PSampleF(gw^.params)[KnobLayout[i].param]), gw^.knobCurve[i]) * (frames-1))
       else knobFrame := 0;
       DrawSprite(mem, HBITMAP(gw^.knobBmps[i]), knobFrame, frames,
         KnobLayout[i].x, KnobLayout[i].y);
@@ -289,7 +322,7 @@ begin
     begin
       GetObject(HBITMAP(gw^.vuBmp), SizeOf(BITMAP), @bm);
       frames := gw^.vuFrames; if frames < 1 then frames := 101;
-      if gw^.vu <> nil then vuFrame := Round(Clamp01(gw^.vu^) * (frames-1)) else vuFrame := 0;
+      if gw^.vu <> nil then vuFrame := Round(NormFromDb(gw^.vu^) * (frames-1)) else vuFrame := 0;
       DrawSprite(mem, HBITMAP(gw^.vuBmp), vuFrame, frames, 0, 8);
     end;
 
@@ -321,36 +354,52 @@ begin
         begin
           SetCapture(hwnd);
           lp:=Integer(lParam); x:=SmallInt(lp and $FFFF); y:=SmallInt((lp shr 16) and $FFFF);
-          gw^.dragging:=False;
+          gw^.dragging:=False; gw^.downLabel:=False; gw^.downY:=y; gw^.moved:=False;
           for i:=0 to NUM_KNOBS-1 do
             if (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+64) and (y>=KnobLayout[i].y) and (y<=KnobLayout[i].y+64) then
             begin
               gw^.dragging:=True; gw^.dragParam:=KnobLayout[i].param; gw^.startY:=y;
-              if gw^.params<>nil then gw^.startVal:=PSampleF(gw^.params)[gw^.dragParam];
+              if gw^.params<>nil then gw^.startVal:=NormFromParam(gw^.dragParam, PSampleF(gw^.params)[gw^.dragParam]);
               Break;
             end;
           if (not gw^.dragging) and (gw^.console<>nil) and (y>=LABEL_Y) and (y<=LABEL_Y+LABEL_H) then
+            gw^.downLabel:=True;
+        end;
+        Result:=0;
+      end;
+    WM_MOUSEMOVE:
+      begin
+        if gw<>nil then
+        begin
+          lp:=Integer(lParam); y:=SmallInt((lp shr 16) and $FFFF);
+          if Abs(y-gw^.downY)>4 then gw^.moved:=True;
+          if gw^.dragging and (gw^.params<>nil) then
+          begin
+            ng:=Clamp01(gw^.startVal + (gw^.startY - y)/200.0);
+            PSampleF(gw^.params)[gw^.dragParam] := ParamFromNorm(gw^.dragParam, ng);
+            if Assigned(gw^.request_cb) then gw^.request_cb(gw^.host);
+            InvalidateRect(hwnd, nil, True);
+          end;
+        end;
+        Result:=0;
+      end;
+    WM_LBUTTONUP:
+      begin
+        if gw<>nil then
+        begin
+          lp:=Integer(lParam); y:=SmallInt((lp shr 16) and $FFFF);
+          if gw^.downLabel and (not gw^.dragging) and (not gw^.moved) and (gw^.console<>nil) and
+             (y>=LABEL_Y) and (y<=LABEL_Y+LABEL_H) and (Abs(y-gw^.downY)<=4) then
           begin
             era := (Round(gw^.console^) + 1) mod 17;
             gw^.console^ := era;
             gw^.loadedConsole := -1;
             InvalidateRect(hwnd, nil, True);
           end;
+          gw^.dragging:=False; gw^.downLabel:=False; ReleaseCapture;
         end;
         Result:=0;
       end;
-    WM_MOUSEMOVE:
-      begin
-        if (gw<>nil) and gw^.dragging and (gw^.params<>nil) then
-        begin
-          lp:=Integer(lParam); y:=SmallInt((lp shr 16) and $FFFF);
-          ng:=Clamp01(gw^.startVal + (gw^.startY - y)/200.0);
-          PSampleF(gw^.params)[gw^.dragParam] := ng;
-          InvalidateRect(hwnd, nil, True);
-        end;
-        Result:=0;
-      end;
-    WM_LBUTTONUP: begin if gw<>nil then begin gw^.dragging:=False; ReleaseCapture; end; Result:=0; end;
   else Result := DefWindowProcA(hwnd, msg, wParam, lParam); end;
 end;
 

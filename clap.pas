@@ -10,6 +10,12 @@ const
   CLAP_EXT_PARAMS = 'clap.params';
   CLAP_EXT_GUI = 'clap.gui';
   CLAP_EXT_STATE = 'clap.state';
+  CLAP_EXT_AUDIO_PORTS = 'clap.audio-ports';
+  CLAP_PORT_MONO = 'mono';
+  CLAP_PORT_STEREO = 'stereo';
+  CLAP_AUDIO_PORT_IS_MAIN = 1;
+  CLAP_AUDIO_PORT_SUPPORTS_64BITS = 2;
+  CLAP_INVALID_ID = $FFFFFFFF;
 
   CLAP_VERSION_MAJOR = 1;
   CLAP_VERSION_MINOR = 2;
@@ -116,6 +122,22 @@ type
     try_push: function(list: pointer; event: PClapEventHeader): clap_bool; cdecl;
   end;
   PClapOutputEvents = ^clap_output_events_t;
+
+  clap_audio_port_info_t = record
+    id: clap_id;
+    name: array[0..CLAP_NAME_SIZE-1] of AnsiChar;
+    flags: c_uint32;
+    channel_count: c_uint32;
+    port_type: PAnsiChar;
+    in_place_pair: clap_id;
+  end;
+  PClapAudioPortInfo = ^clap_audio_port_info_t;
+
+  clap_plugin_audio_ports_t = record
+    count: function(plugin: pointer; is_input: clap_bool): c_uint32; cdecl;
+    get: function(plugin: pointer; index: c_uint32; is_input: clap_bool; info: PClapAudioPortInfo): clap_bool; cdecl;
+  end;
+  PClapPluginAudioPorts = ^clap_plugin_audio_ports_t;
 
   // opaque transport (unused by the skeleton)
   clap_event_transport_t = record

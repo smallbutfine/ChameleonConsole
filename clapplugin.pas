@@ -23,11 +23,17 @@ type
     params: array[0..NUM_PARAMS-1] of c_float;
     last_params: array[0..NUM_PARAMS-1] of c_float;
     out_events: PClapOutputEvents;
+    scratch: PSingle;
+    scratchFrames: c_uint32;
     gw: TGuiWin;
   end;
 
   TChan32 = array[0..1023] of PSingle;
   PChan32 = ^TChan32;
+  TChan64 = array[0..1023] of PDouble;
+  PChan64 = ^TChan64;
+  TSingleArray = array[0..1048575] of Single; PSingleArray = ^TSingleArray;
+  TDoubleArray = array[0..1048575] of Double; PDoubleArray = ^TDoubleArray;
   TAudioBufArray = array[0..1023] of clap_audio_buffer_t;
   PAudioBufArray = ^TAudioBufArray;
 
@@ -38,6 +44,7 @@ var
   g_params: clap_plugin_params_t;
   g_gui: clap_plugin_gui_t;
   g_state: clap_plugin_state_t;
+  g_audio_ports: clap_plugin_audio_ports_t;
 
 procedure setStr(dst: PAnsiChar; src: PAnsiChar); cdecl;
 begin if (dst<>nil) and (src<>nil) then StrCopy(dst, src); end;
@@ -58,6 +65,7 @@ procedure plugin_reset(plugin: pointer); cdecl; forward;
 function plugin_process(plugin: pointer; proc: PClapProcess): c_int32; cdecl; forward;
 function plugin_get_extension(plugin: pointer; id: PAnsiChar): pointer; cdecl; forward;
 procedure plugin_on_main_thread(plugin: pointer); cdecl; forward;
+procedure EmitParamChanges(pd: PPluginData; out_: PClapOutputEvents); cdecl; forward;
 
 { ---- entry ---- }
 function entry_init(p: PAnsiChar): clap_bool; cdecl; begin Result:=True; end;
@@ -100,6 +108,7 @@ begin
   p:=PClapPlugin(plugin); if p=nil then Exit;
   pd:=PPluginData(p^.plugin_data);
   if pd^.dsp<>nil then cleanup_dsp(pd^.dsp);
+  if pd^.scratch<>nil then FreeMem(pd^.scratch);
   if pd<>nil then Dispose(pd);
   Dispose(p);
 end;
@@ -121,10 +130,23 @@ function plugin_process(plugin: pointer; proc: PClapProcess): c_int32; cdecl;
 var
   pd: PPluginData;
   inb, outb: PClapAudioBuffer;
+  i: Integer; ev: PClapEventHeader; pv: PClapEventParamValue;
+  in32,in64,out32,out64: Boolean; k: Integer; dch: PDouble;
 begin
   if proc=nil then Exit(CLAP_PROCESS_ERROR);
   pd:=PPluginData(PClapPlugin(plugin)^.plugin_data);
   if pd^.dsp=nil then Exit(CLAP_PROCESS_ERROR);
+
+  { host automation in (also mark as seen so we don't echo it back) }
+  if proc^.in_events<>nil then
+    for i:=0 to proc^.in_events^.size_fn(proc^.in_events)-1 do
+    begin
+      ev:=proc^.in_events^.get_fn(proc^.in_events,i);
+      if (ev<>nil) and (ev^.evt_type=CLAP_EVENT_PARAM_VALUE) then
+      begin pv:=PClapEventParamValue(ev); if pv^.param_id<NUM_PARAMS then
+        begin pd^.params[pv^.param_id]:=pv^.value; pd^.last_params[pv^.param_id]:=pv^.value; end;
+      end;
+    end;
 
   pd^.dsp^.Ports[PORT_CONSOLE] := @pd^.params[P_CONSOLE];
   pd^.dsp^.Ports[PORT_TRIM]    := @pd^.params[P_TRIM];
@@ -142,14 +164,42 @@ begin
   pd^.dsp^.Ports[PORT_TAPE]    := @pd^.params[P_TAPE];
   pd^.dsp^.Ports[PORT_VOLUME]  := @pd^.params[P_VOLUME];
 
-  if (proc^.audio_inputs_count>0) and (PAudioBufArray(proc^.audio_inputs)^[0].data32<>nil) then
-    pd^.dsp^.Ports[PORT_IN] := PChan32(PAudioBufArray(proc^.audio_inputs)^[0].data32)^[0]
+  in32 := (proc^.audio_inputs_count>0) and (PAudioBufArray(proc^.audio_inputs)^[0].data32<>nil);
+  in64 := (proc^.audio_inputs_count>0) and (PAudioBufArray(proc^.audio_inputs)^[0].data64<>nil);
+  out32 := (proc^.audio_outputs_count>0) and (PAudioBufArray(proc^.audio_outputs)^[0].data32<>nil);
+  out64 := (proc^.audio_outputs_count>0) and (PAudioBufArray(proc^.audio_outputs)^[0].data64<>nil);
+
+  { 64-bit host: convert channel 0 into a float scratch buffer the DSP can use }
+  if (in64 or out64) and (proc^.frames_count>0) then
+  begin
+    if pd^.scratchFrames<proc^.frames_count then
+    begin
+      if pd^.scratch<>nil then FreeMem(pd^.scratch);
+      GetMem(pd^.scratch, proc^.frames_count*SizeOf(Single));
+      pd^.scratchFrames:=proc^.frames_count;
+    end;
+    if in64 then
+    begin
+      dch := PChan64(PAudioBufArray(proc^.audio_inputs)^[0].data64)^[0];
+      for k:=0 to proc^.frames_count-1 do PSingleArray(pd^.scratch)[k] := PDoubleArray(dch)[k];
+    end;
+  end;
+
+  if in32 then pd^.dsp^.Ports[PORT_IN] := PChan32(PAudioBufArray(proc^.audio_inputs)^[0].data32)^[0]
+  else if in64 then pd^.dsp^.Ports[PORT_IN] := pd^.scratch
   else pd^.dsp^.Ports[PORT_IN] := nil;
-  if (proc^.audio_outputs_count>0) and (PAudioBufArray(proc^.audio_outputs)^[0].data32<>nil) then
-    pd^.dsp^.Ports[PORT_OUT] := PChan32(PAudioBufArray(proc^.audio_outputs)^[0].data32)^[0]
+  if out32 then pd^.dsp^.Ports[PORT_OUT] := PChan32(PAudioBufArray(proc^.audio_outputs)^[0].data32)^[0]
+  else if out64 then pd^.dsp^.Ports[PORT_OUT] := pd^.scratch
   else pd^.dsp^.Ports[PORT_OUT] := nil;
 
   run_dsp(pd^.dsp, proc^.frames_count);
+  if out64 and (proc^.frames_count>0) then
+  begin
+    dch := PChan64(PAudioBufArray(proc^.audio_outputs)^[0].data64)^[0];
+    for k:=0 to proc^.frames_count-1 do PDoubleArray(dch)[k] := PSingleArray(pd^.scratch)[k];
+  end;
+  pd^.gw.vu := @pd^.dsp^.VU_Value;
+  EmitParamChanges(pd, proc^.out_events);
   pd^.out_events := @proc^.out_events;
   Result := CLAP_PROCESS_CONTINUE;
 end;
@@ -173,6 +223,21 @@ begin if (buf=nil) or (id>=NUM_PARAMS) or (cap=0) then Exit(False);
   Str(v:0:2,s); StrLCopy(buf,PAnsiChar(@s[1]),cap-1); Result:=True; end;
 function params_text_to_value(plugin: pointer; id: clap_id; t: PAnsiChar; outv: PDouble): clap_bool; cdecl;
 begin if (outv=nil) or (id>=NUM_PARAMS) then Exit(False); outv^:=StrToFloatDef(t,0); Result:=True; end;
+procedure EmitParamChanges(pd: PPluginData; out_: PClapOutputEvents); cdecl;
+var i: Integer; ev: clap_event_param_value_t;
+begin
+  if (out_=nil) or not Assigned(out_^.try_push) then Exit;
+  for i:=0 to NUM_PARAMS-1 do
+    if pd^.params[i]<>pd^.last_params[i] then
+    begin
+      FillChar(ev,SizeOf(ev),0);
+      ev.header.size:=SizeOf(ev); ev.header.evt_type:=CLAP_EVENT_PARAM_VALUE;
+      ev.param_id:=i; ev.value:=pd^.params[i];
+      out_^.try_push(out_,@ev.header);
+      pd^.last_params[i]:=pd^.params[i];
+    end;
+end;
+
 procedure params_flush(plugin: pointer; in_: PClapInputEvents; out_: PClapOutputEvents); cdecl;
 var i:c_uint32; ev:PClapEventHeader; pv:PClapEventParamValue; pd:PPluginData;
 begin
@@ -182,8 +247,11 @@ begin
   begin
     ev:=in_^.get_fn(in_,i);
     if (ev<>nil) and (ev^.evt_type=CLAP_EVENT_PARAM_VALUE) then
-    begin pv:=PClapEventParamValue(ev); if pv^.param_id<NUM_PARAMS then pd^.params[pv^.param_id]:=pv^.value; end;
+    begin pv:=PClapEventParamValue(ev); if pv^.param_id<NUM_PARAMS then
+      begin pd^.params[pv^.param_id]:=pv^.value; pd^.last_params[pv^.param_id]:=pv^.value; end;
+    end;
   end;
+  EmitParamChanges(pd, out_);
 end;
 
 { ---- gui (stub) ---- }
@@ -192,7 +260,7 @@ begin if (api<>nil) and ((StrComp(api,CLAP_WINDOW_API_WIN32)=0) or (StrComp(api,
 function gui_get_preferred_api(plugin:pointer; api:PPAnsiChar; f:PClapBool):clap_bool; cdecl;
 begin if api<>nil then api^:=PAnsiChar(CLAP_WINDOW_API_WIN32); if f<>nil then f^:=False; Result:=True; end;
 function gui_create(plugin:pointer; api:PAnsiChar; f:clap_bool):clap_bool; cdecl;
-var pd:PPluginData; begin pd:=PPluginData(PClapPlugin(plugin)^.plugin_data); pd^.gw.gain:=@pd^.params[P_VOLUME]; pd^.gw.console:=@pd^.params[P_CONSOLE]; pd^.gw.params:=@pd^.params[0]; pd^.gw.vu:=@pd^.dsp^.VU_Value; pd^.gw.host:=pd^.host; pd^.gw.loadedConsole:=-1; Result:=GuiCreate(pd^.gw,90,852); end;
+var pd:PPluginData; begin pd:=PPluginData(PClapPlugin(plugin)^.plugin_data); pd^.gw.gain:=@pd^.params[P_VOLUME]; pd^.gw.console:=@pd^.params[P_CONSOLE]; pd^.gw.params:=@pd^.params[0]; pd^.gw.vu:=@pd^.dsp^.VU_Value; pd^.gw.host:=pd^.host; if pd^.host<>nil then pd^.gw.request_cb:=PClapHost(pd^.host)^.request_callback; pd^.gw.loadedConsole:=-1; Result:=GuiCreate(pd^.gw,90,852); end;
 procedure gui_destroy(plugin:pointer); cdecl; begin GuiDestroy(PPluginData(PClapPlugin(plugin)^.plugin_data)^.gw); end;
 function gui_set_scale(plugin:pointer; s:c_double):clap_bool; cdecl; begin Result:=True; end;
 function gui_get_size(plugin:pointer; w:PUInt32; h:PUInt32):clap_bool; cdecl; begin if w<>nil then w^:=90; if h<>nil then h^:=852; Result:=True; end;
@@ -219,12 +287,26 @@ begin if st=nil then Exit(False); pd:=PPluginData(PClapPlugin(plugin)^.plugin_da
   if not ((buf[0]=67) and (buf[1]=72) and (buf[2]=83) and (buf[3]=49) and (buf[4]=2)) then Exit(False);
   Move(buf[8],g,SizeOf(c_float)); pd^.params[P_VOLUME]:=g; Result:=True; end;
 
+{ ---- audio ports ---- }
+function audio_ports_count(plugin: pointer; is_input: clap_bool): c_uint32; cdecl;
+begin Result:=1; end;
+function audio_ports_get(plugin: pointer; index: c_uint32; is_input: clap_bool; info: PClapAudioPortInfo): clap_bool; cdecl;
+begin
+  if (info=nil) or (index>=1) then Exit(False);
+  FillChar(info^,SizeOf(info^),0);
+  info^.id:=0; setStr(info^.name, PAnsiChar('Main'));
+  info^.flags:=CLAP_AUDIO_PORT_IS_MAIN or CLAP_AUDIO_PORT_SUPPORTS_64BITS;
+  info^.channel_count:=1; info^.port_type:=PAnsiChar(CLAP_PORT_MONO); info^.in_place_pair:=0;
+  Result:=True;
+end;
+
 { ---- extension dispatch ---- }
 function plugin_get_extension(plugin:pointer; id:PAnsiChar):pointer; cdecl;
 begin
   if (id<>nil) and (StrComp(id,CLAP_EXT_PARAMS)=0) then Exit(@g_params);
   if (id<>nil) and (StrComp(id,CLAP_EXT_GUI)=0) then Exit(@g_gui);
   if (id<>nil) and (StrComp(id,CLAP_EXT_STATE)=0) then Exit(@g_state);
+  if (id<>nil) and (StrComp(id,CLAP_EXT_AUDIO_PORTS)=0) then Exit(@g_audio_ports);
   Result:=nil;
 end;
 procedure plugin_on_main_thread(plugin:pointer); cdecl; begin GuiPump(PPluginData(PClapPlugin(plugin)^.plugin_data)^.gw); end;
@@ -243,11 +325,11 @@ begin
   else Result:=PAnsiChar('?'); end;
 end;
 function ParamMin(i:Integer):c_double; cdecl;
-begin case i of 1:Result:=-24;2:Result:=0;3:Result:=0;4:Result:=1000;5:Result:=20;6:Result:=-15;7:Result:=80;8:Result:=-15;9:Result:=500;10:Result:=-15;14:Result:=-24; else Result:=0; end; end;
+begin case i of 0:Result:=0;1:Result:=-30;2:Result:=0;3:Result:=0;4:Result:=1000;5:Result:=0;6:Result:=-15;7:Result:=0;8:Result:=-15;9:Result:=500;10:Result:=-15;11:Result:=0;12:Result:=0;13:Result:=0;14:Result:=0; else Result:=0; end; end;
 function ParamMax(i:Integer):c_double; cdecl;
-begin case i of 1:Result:=24;2:Result:=100;3:Result:=500;4:Result:=20000;5:Result:=500;6:Result:=15;7:Result:=8000;8:Result:=15;9:Result:=20000;10:Result:=15;11:Result:=1;12:Result:=1;13:Result:=1;14:Result:=12; else Result:=1; end; end;
+begin case i of 0:Result:=16;1:Result:=30;2:Result:=1;3:Result:=4;4:Result:=20000;5:Result:=3;6:Result:=15;7:Result:=5;8:Result:=15;9:Result:=20000;10:Result:=15;11:Result:=1;12:Result:=1;13:Result:=1;14:Result:=1; else Result:=1; end; end;
 function ParamDef(i:Integer):c_double; cdecl;
-begin case i of 3:Result:=20;4:Result:=10000;5:Result:=80;7:Result:=1000;9:Result:=5000;14:Result:=8; else Result:=0; end; end;
+begin case i of 4:Result:=20000;9:Result:=5000;14:Result:=0.5; else Result:=0; end; end;
 
 { ---- module setup ---- }
 initialization
@@ -268,4 +350,5 @@ initialization
   g_gui.set_parent:=@gui_set_parent; g_gui.set_transient:=@gui_set_transient; g_gui.suggest_title:=@gui_suggest_title;
   g_gui.show:=@gui_show; g_gui.hide:=@gui_hide;
   g_state.save:=@state_save; g_state.load:=@state_load;
+  g_audio_ports.count:=@audio_ports_count; g_audio_ports.get:=@audio_ports_get;
 end.
