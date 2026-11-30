@@ -69,20 +69,20 @@ type
   plugin param array (see clapplugin P_*). }
 const
   KnobLayout: array[0..NUM_KNOBS-1] of TKnobSpec = (
-    (name:'trim';     param:1;  x:20; y:110),
-    (name:'drive';    param:2;  x:20; y:162),
-    (name:'hpf';      param:3;  x:20; y:214),
-    (name:'lpf';      param:4;  x:20; y:266),
-    (name:'eq_lo_f';  param:5;  x:20; y:318),
-    (name:'eq_lo_g';  param:6;  x:20; y:370),
-    (name:'eq_mid_f'; param:7;  x:20; y:422),
-    (name:'eq_mid_g'; param:8;  x:20; y:474),
-    (name:'eq_hi_f';  param:9;  x:20; y:526),
-    (name:'eq_hi_g';  param:10; x:20; y:578),
-    (name:'lux';      param:11; x:20; y:630),
-    (name:'gloss';    param:12; x:20; y:682),
-    (name:'tape';     param:13; x:20; y:734),
-    (name:'volume';   param:14; x:20; y:786)
+    (name:'trim';     param:1;  x:8;  y:110),
+    (name:'drive';    param:2;  x:8;  y:210),
+    (name:'hpf';      param:3;  x:8;  y:310),
+    (name:'lpf';      param:4;  x:8;  y:410),
+    (name:'eq_lo_f';  param:5;  x:8;  y:510),
+    (name:'eq_lo_g';  param:6;  x:8;  y:610),
+    (name:'eq_mid_f'; param:7;  x:8;  y:710),
+    (name:'eq_mid_g'; param:8;  x:46; y:110),
+    (name:'eq_hi_f';  param:9;  x:46; y:210),
+    (name:'eq_hi_g';  param:10; x:46; y:310),
+    (name:'lux';      param:11; x:46; y:410),
+    (name:'gloss';    param:12; x:46; y:510),
+    (name:'tape';     param:13; x:46; y:610),
+    (name:'volume';   param:14; x:46; y:710)
   );
 
 var
@@ -307,7 +307,7 @@ begin
           lp:=Integer(lParam); x:=SmallInt(lp and $FFFF); y:=SmallInt((lp shr 16) and $FFFF);
           gw^.dragging:=False;
           for i:=0 to NUM_KNOBS-1 do
-            if (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+64) and (y>=KnobLayout[i].y) and (y<=KnobLayout[i].y+64) then
+            if (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+36) and (y>=KnobLayout[i].y) and (y<=KnobLayout[i].y+64) then
             begin
               gw^.dragging:=True; gw^.dragParam:=KnobLayout[i].param; gw^.startY:=y;
               if gw^.params<>nil then gw^.startVal:=PSampleF(gw^.params)[gw^.dragParam];
@@ -411,20 +411,20 @@ type
 
 const
   KnobLayout: array[0..NUM_KNOBS-1] of TKnobSpec = (
-    (name:'trim';     param:1;  x:20; y:110),
-    (name:'drive';    param:2;  x:20; y:162),
-    (name:'hpf';      param:3;  x:20; y:214),
-    (name:'lpf';      param:4;  x:20; y:266),
-    (name:'eq_lo_f';  param:5;  x:20; y:318),
-    (name:'eq_lo_g';  param:6;  x:20; y:370),
-    (name:'eq_mid_f'; param:7;  x:20; y:422),
-    (name:'eq_mid_g'; param:8;  x:20; y:474),
-    (name:'eq_hi_f';  param:9;  x:20; y:526),
-    (name:'eq_hi_g';  param:10; x:20; y:578),
-    (name:'lux';      param:11; x:20; y:630),
-    (name:'gloss';    param:12; x:20; y:682),
-    (name:'tape';     param:13; x:20; y:734),
-    (name:'volume';   param:14; x:20; y:786)
+    (name:'trim';     param:1;  x:8;  y:110),
+    (name:'drive';    param:2;  x:8;  y:210),
+    (name:'hpf';      param:3;  x:8;  y:310),
+    (name:'lpf';      param:4;  x:8;  y:410),
+    (name:'eq_lo_f';  param:5;  x:8;  y:510),
+    (name:'eq_lo_g';  param:6;  x:8;  y:610),
+    (name:'eq_mid_f'; param:7;  x:8;  y:710),
+    (name:'eq_mid_g'; param:8;  x:46; y:110),
+    (name:'eq_hi_f';  param:9;  x:46; y:210),
+    (name:'eq_hi_g';  param:10; x:46; y:310),
+    (name:'lux';      param:11; x:46; y:410),
+    (name:'gloss';    param:12; x:46; y:510),
+    (name:'tape';     param:13; x:46; y:610),
+    (name:'volume';   param:14; x:46; y:710)
   );
 
 var
@@ -863,20 +863,20 @@ type
 
 const
   KnobLayout: array[0..NUM_KNOBS-1] of TKnobSpec = (
-    (name:'trim';     param:1;  x:20; y:110),
-    (name:'drive';    param:2;  x:20; y:162),
-    (name:'hpf';      param:3;  x:20; y:214),
-    (name:'lpf';      param:4;  x:20; y:266),
-    (name:'eq_lo_f';  param:5;  x:20; y:318),
-    (name:'eq_lo_g';  param:6;  x:20; y:370),
-    (name:'eq_mid_f'; param:7;  x:20; y:422),
-    (name:'eq_mid_g'; param:8;  x:20; y:474),
-    (name:'eq_hi_f';  param:9;  x:20; y:526),
-    (name:'eq_hi_g';  param:10; x:20; y:578),
-    (name:'lux';      param:11; x:20; y:630),
-    (name:'gloss';    param:12; x:20; y:682),
-    (name:'tape';     param:13; x:20; y:734),
-    (name:'volume';   param:14; x:20; y:786)
+    (name:'trim';     param:1;  x:8;  y:110),
+    (name:'drive';    param:2;  x:8;  y:210),
+    (name:'hpf';      param:3;  x:8;  y:310),
+    (name:'lpf';      param:4;  x:8;  y:410),
+    (name:'eq_lo_f';  param:5;  x:8;  y:510),
+    (name:'eq_lo_g';  param:6;  x:8;  y:610),
+    (name:'eq_mid_f'; param:7;  x:8;  y:710),
+    (name:'eq_mid_g'; param:8;  x:46; y:110),
+    (name:'eq_hi_f';  param:9;  x:46; y:210),
+    (name:'eq_hi_g';  param:10; x:46; y:310),
+    (name:'lux';      param:11; x:46; y:410),
+    (name:'gloss';    param:12; x:46; y:510),
+    (name:'tape';     param:13; x:46; y:610),
+    (name:'volume';   param:14; x:46; y:710)
   );
 
 var
