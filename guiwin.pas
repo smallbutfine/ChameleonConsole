@@ -319,6 +319,7 @@ begin
       begin
         if gw<>nil then
         begin
+          SetCapture(hwnd);
           lp:=Integer(lParam); x:=SmallInt(lp and $FFFF); y:=SmallInt((lp shr 16) and $FFFF);
           gw^.dragging:=False;
           for i:=0 to NUM_KNOBS-1 do
@@ -349,7 +350,7 @@ begin
         end;
         Result:=0;
       end;
-    WM_LBUTTONUP: begin if gw<>nil then gw^.dragging:=False; Result:=0; end;
+    WM_LBUTTONUP: begin if gw<>nil then begin gw^.dragging:=False; ReleaseCapture; end; Result:=0; end;
   else Result := DefWindowProcA(hwnd, msg, wParam, lParam); end;
 end;
 

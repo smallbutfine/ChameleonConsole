@@ -210,14 +210,14 @@ function gui_hide(plugin:pointer): clap_bool; cdecl; begin GuiShow(PPluginData(P
 function state_save(plugin:pointer; st:PClapOStream):clap_bool; cdecl;
 var pd:PPluginData; buf:array[0..23] of c_byte; total:c_int64; w:c_int64;
 begin if st=nil then Exit(False); pd:=PPluginData(PClapPlugin(plugin)^.plugin_data);
-  buf[0]:=67;buf[1]:=72;buf[2]:=83;buf[3]:=49;buf[4]:=2; Move(pd^.params[P_VOLUME],buf[8],8);
+  buf[0]:=67;buf[1]:=72;buf[2]:=83;buf[3]:=49;buf[4]:=2; Move(pd^.params[P_VOLUME],buf[8],SizeOf(c_float));
   total:=0; while total<24 do begin w:=st^.write_fn(st,@buf[total],24-total); if w<=0 then Exit(False); total:=total+w; end; Result:=True; end;
 function state_load(plugin:pointer; st:PClapIStream):clap_bool; cdecl;
-var pd:PPluginData; buf:array[0..23] of c_byte; total:c_int64; r:c_int64; g:c_double;
+var pd:PPluginData; buf:array[0..23] of c_byte; total:c_int64; r:c_int64; g:c_float;
 begin if st=nil then Exit(False); pd:=PPluginData(PClapPlugin(plugin)^.plugin_data); total:=0;
   while total<24 do begin r:=st^.read_fn(st,@buf[total],24-total); if r<=0 then Exit(False); total:=total+r; end;
   if not ((buf[0]=67) and (buf[1]=72) and (buf[2]=83) and (buf[3]=49) and (buf[4]=2)) then Exit(False);
-  Move(buf[8],g,8); pd^.params[P_VOLUME]:=g; Result:=True; end;
+  Move(buf[8],g,SizeOf(c_float)); pd^.params[P_VOLUME]:=g; Result:=True; end;
 
 { ---- extension dispatch ---- }
 function plugin_get_extension(plugin:pointer; id:PAnsiChar):pointer; cdecl;
