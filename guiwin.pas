@@ -110,7 +110,7 @@ function AlphaBlend(dest: HDC; x1, y1, w1, h1: Integer; src: HDC;
 
 procedure DrawSprite(dc: HDC; bmp: HBITMAP; frame, frames, x, y: Integer);
 var
-  mem: HDC; old: HGDIOBJ; bm: BITMAP; fh: Integer;
+  mem: HDC; old: HGDIOBJ; bm: BITMAP; fh: Integer; bf: BLENDFUNCTION;
 begin
   if bmp = 0 then Exit;
   GetObject(bmp, SizeOf(BITMAP), @bm);
@@ -120,7 +120,9 @@ begin
   if frame < 0 then frame := 0; if frame >= frames then frame := frames-1;
   mem := CreateCompatibleDC(dc);
   old := SelectObject(mem, bmp);
-  BitBlt(dc, x, y, bm.bmWidth, fh, mem, 0, frame*fh, SRCCOPY);
+  bf.BlendOp := AC_SRC_OVER; bf.BlendFlags := 0;
+  bf.SourceConstantAlpha := 255; bf.AlphaFormat := AC_SRC_ALPHA;
+  AlphaBlend(dc, x, y, bm.bmWidth, fh, mem, 0, frame*fh, bm.bmWidth, fh, bf);
   SelectObject(mem, old);
   DeleteDC(mem);
 end;
