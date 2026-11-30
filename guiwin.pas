@@ -318,7 +318,6 @@ begin
             era := (Round(gw^.console^) + 1) mod 17;
             gw^.console^ := era;
             gw^.loadedConsole := -1;
-            RequestCallbackHost(gw^.host);
             InvalidateRect(hwnd, nil, True);
           end;
         end;
@@ -812,10 +811,9 @@ begin
             end;
           if (not gw.dragging) and (gw.console<>nil) and (y>=LABEL_Y) and (y<=LABEL_Y+LABEL_H) then
           begin
-            era := (Round(gw.console^)+1) mod 17;
+            era := (Round(gw.console^) + 1) mod 17;
             gw.console^ := era;
             gw.loadedConsole := -1;
-            RequestCallbackHost(gw.host);
             Redraw(@gw);
           end;
         end;
@@ -1214,12 +1212,11 @@ begin
     end;
   if (not g^.dragging) and (g^.console<>nil) and (y>=LABEL_Y) and (y<=LABEL_Y+LABEL_H) then
   begin
-    era := (Round(g^.console^)+1) mod 17;
+    era := (Round(g^.console^) + 1) mod 17;
     g^.console^ := era;
     g^.loadedConsole := -1;
-    RequestCallbackHost(g^.host);
+    objc_msgSend(self, g_selSetNeedsDisplay, Byte(1));
   end;
-  objc_msgSend(self, g_selSetNeedsDisplay, Byte(1));
 end;
 
 procedure chameleon_mouseDragged(self: id; _cmd: SEL; ev: id); cdecl;
