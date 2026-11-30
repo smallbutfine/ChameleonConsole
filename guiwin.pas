@@ -276,7 +276,7 @@ begin
     if gw^.vuBmp <> nil then
     begin
       GetObject(HBITMAP(gw^.vuBmp), SizeOf(BITMAP), @bm);
-      frames := bm.bmHeight div bm.bmWidth; if frames < 1 then frames := 1;
+      frames := gw^.vuFrames; if frames < 1 then frames := 101;
       if gw^.vu <> nil then vuFrame := Round(Clamp01(gw^.vu^) * (frames-1)) else vuFrame := 0;
       DrawSprite(dc, HBITMAP(gw^.vuBmp), vuFrame, frames, 0, 8);
     end;
@@ -700,7 +700,7 @@ begin
     vd := PDecoded(gw^.vuImg)^;
     if vd.h>0 then
     begin
-      frames := gw^.vuFrames; if frames<1 then frames:=1;
+      frames := gw^.vuFrames; if frames<1 then frames:=101;
       if gw^.vu<>nil then vuFrame := Round(Clamp01(gw^.vu^)*(frames-1)) else vuFrame:=0;
       if vuFrame<0 then vuFrame:=0; if vuFrame>=frames then vuFrame:=frames-1;
       fw:=vd.w; fh:=vd.h div frames; sy:=vuFrame*fh;
@@ -1137,7 +1137,7 @@ begin
     vd := PDecoded(gw^.vuImg)^;
     if vd.h>0 then
     begin
-      frames := gw^.vuFrames; if frames<1 then frames:=1;
+      frames := gw^.vuFrames; if frames<1 then frames:=101;
       if gw^.vu<>nil then vuFrame := Round(Clamp01(gw^.vu^)*(frames-1)) else vuFrame:=0;
       if vuFrame<0 then vuFrame:=0; if vuFrame>=frames then vuFrame:=frames-1;
       fw:=vd.w; fh:=vd.h div frames; sy:=vuFrame*fh;
