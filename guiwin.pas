@@ -362,7 +362,7 @@ begin
   end;
   title:='Chameleon Strip';
   gw.hwnd := pointer(CreateWindowExA(0, g_className, PAnsiChar(@title[1]),
-    0, 0,0,Integer(width),Integer(height), 0,0, inst, nil));
+    WS_CHILD, 0,0,Integer(width),Integer(height), 0,0, inst, nil));
   if gw.hwnd=nil then Exit;
   SetWindowLongPtrA(HWND(gw.hwnd), GWLP_USERDATA, LONG_PTR(@gw));
   Result:=True;
