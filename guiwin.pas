@@ -345,7 +345,6 @@ begin
           lp:=Integer(lParam); y:=SmallInt((lp shr 16) and $FFFF);
           ng:=Clamp01(gw^.startVal + (gw^.startY - y)/200.0);
           PSampleF(gw^.params)[gw^.dragParam] := ng;
-          if gw^.gain<>nil then gw^.gain^ := ng; { keep gain mirror in sync for the host }
           InvalidateRect(hwnd, nil, True);
         end;
         Result:=0;
@@ -839,7 +838,6 @@ begin
           y:=ev.xmotion.y;
           ng:=Clamp01(gw.startVal + (gw.startY - y)/200.0);
           PSampleF(gw.params)[gw.dragParam] := ng;
-          if gw.gain<>nil then gw.gain^ := ng;
           Redraw(@gw);
         end;
     end;
@@ -1243,7 +1241,6 @@ begin
   y := STRIP_H - Round(pt.y);
   ng := Clamp01(g^.startVal + (g^.startY - y)/200.0);
   PSampleF(g^.params)[g^.dragParam] := ng;
-  if g^.gain<>nil then g^.gain^ := ng;
   RequestCallbackHost(g^.host);
   objc_msgSend(self, g_selSetNeedsDisplay, Byte(1));
 end;
