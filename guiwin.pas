@@ -332,6 +332,7 @@ begin
           ng:=Clamp01(gw^.startVal + (gw^.startY - y)/200.0);
           PSampleF(gw^.params)[gw^.dragParam] := ng;
           if gw^.gain<>nil then gw^.gain^ := ng; { keep gain mirror in sync for the host }
+          RequestCallbackHost(gw^.host);
           InvalidateRect(hwnd, nil, True);
         end;
         Result:=0;
@@ -827,6 +828,7 @@ begin
           ng:=Clamp01(gw.startVal + (gw.startY - y)/200.0);
           PSampleF(gw.params)[gw.dragParam] := ng;
           if gw.gain<>nil then gw.gain^ := ng;
+          RequestCallbackHost(gw.host);
           Redraw(@gw);
         end;
     end;
@@ -1232,6 +1234,7 @@ begin
   ng := Clamp01(g^.startVal + (g^.startY - y)/200.0);
   PSampleF(g^.params)[g^.dragParam] := ng;
   if g^.gain<>nil then g^.gain^ := ng;
+  RequestCallbackHost(g^.host);
   RequestCallbackHost(g^.host);
   objc_msgSend(self, g_selSetNeedsDisplay, Byte(1));
 end;

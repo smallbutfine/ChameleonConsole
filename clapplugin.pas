@@ -21,6 +21,8 @@ type
     max_frames: c_uint32;
     dsp: PDSPInstance;
     params: array[0..NUM_PARAMS-1] of c_float;
+    last_params: array[0..NUM_PARAMS-1] of c_float;
+    out_events: PClapOutputEvents;
     gw: TGuiWin;
   end;
 
@@ -75,6 +77,7 @@ begin
   pd^.host:=host; pd^.sample_rate:=0; pd^.max_frames:=0;
   pd^.dsp := PDSPInstance(instantiate_dsp(nil, 44100.0, nil, nil));
   for i:=0 to NUM_PARAMS-1 do pd^.params[i] := 0;
+  for i:=0 to NUM_PARAMS-1 do pd^.last_params[i]:=0;
   pd^.gw.hwnd:=nil; pd^.gw.gain:=nil; pd^.gw.console:=nil; pd^.gw.params:=nil; pd^.gw.vu:=nil;
   pd^.gw.loadedConsole:=-1; pd^.gw.bgBmp:=nil; pd^.gw.vuBmp:=nil; for i:=0 to 13 do pd^.gw.knobBmps[i]:=nil;
   pd^.gw.dragging:=False; pd^.gw.dragParam:=0; pd^.gw.startY:=0; pd^.gw.startVal:=0; pd^.gw.host:=nil;
@@ -146,6 +149,7 @@ begin
   else pd^.dsp^.Ports[PORT_OUT] := nil;
 
   run_dsp(pd^.dsp, proc^.frames_count);
+  pd^.out_events := @proc^.out_events;
   Result := CLAP_PROCESS_CONTINUE;
 end;
 
@@ -222,7 +226,22 @@ begin
   if (id<>nil) and (StrComp(id,CLAP_EXT_STATE)=0) then Exit(@g_state);
   Result:=nil;
 end;
-procedure plugin_on_main_thread(plugin:pointer); cdecl; begin GuiPump(PPluginData(PClapPlugin(plugin)^.plugin_data)^.gw); end;
+procedure plugin_on_main_thread(plugin:pointer); cdecl;
+var pd:PPluginData; i:Integer; ev:clap_event_param_value_t;
+begin
+  pd:=PPluginData(PClapPlugin(plugin)^.plugin_data);
+  GuiPump(pd^.gw);
+  if pd^.out_events<>nil then
+  for i:=0 to NUM_PARAMS-1 do
+    if pd^.params[i]<>pd^.last_params[i] then
+    begin
+      FillChar(ev,SizeOf(ev),0);
+      ev.header.size:=SizeOf(ev); ev.header.evt_type:=CLAP_EVENT_PARAM_VALUE;
+      ev.param_id:=i; ev.value:=pd^.params[i];
+      pd^.out_events^.try_push(pd^.out_events^.ctx, @ev.header);
+      pd^.last_params[i]:=pd^.params[i];
+    end;
+end;
 
 { ---- param metadata ---- }
 function ParamName(i:Integer):PAnsiChar; cdecl;
