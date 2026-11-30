@@ -223,7 +223,10 @@ procedure PaintClient(hwnd: HWND; gw: PGuiWin);
 var
   ps: PAINTSTRUCT;
   dc, mem: HDC;
+  bgdc: HDC;
+  memBmp: HBITMAP;
   old: HGDIOBJ;
+  old2: HGDIOBJ;
   bm: BITMAP;
   era, i, frames, knobFrame, vuFrame: Integer;
   path: ShortString;
@@ -257,15 +260,15 @@ begin
 
   dc := BeginPaint(hwnd, @ps);
   try
+    mem := CreateCompatibleDC(dc);
+    memBmp := CreateCompatibleBitmap(dc, STRIP_W, STRIP_H);
+    old := SelectObject(mem, memBmp);
+
     if gw^.bgBmp <> nil then
     begin
-      mem := CreateCompatibleDC(dc); old := SelectObject(mem, HBITMAP(gw^.bgBmp));
-      BitBlt(dc, 0, 0, STRIP_W, STRIP_H, mem, 0, 0, SRCCOPY);
-      SelectObject(mem, old); DeleteDC(mem);
-    end
-    else
-    begin
-      { no background loaded yet - nothing to paint }
+      bgdc := CreateCompatibleDC(dc); old2 := SelectObject(bgdc, HBITMAP(gw^.bgBmp));
+      BitBlt(mem, 0, 0, STRIP_W, STRIP_H, bgdc, 0, 0, SRCCOPY);
+      SelectObject(bgdc, old2); DeleteDC(bgdc);
     end;
 
     { knobs }
@@ -277,7 +280,7 @@ begin
       if gw^.params <> nil then
         knobFrame := Round(ApplyCurve(Clamp01(PSampleF(gw^.params)[KnobLayout[i].param]), gw^.knobCurve[i]) * (frames-1))
       else knobFrame := 0;
-      DrawSprite(dc, HBITMAP(gw^.knobBmps[i]), knobFrame, frames,
+      DrawSprite(mem, HBITMAP(gw^.knobBmps[i]), knobFrame, frames,
         KnobLayout[i].x, KnobLayout[i].y);
     end;
 
@@ -287,16 +290,19 @@ begin
       GetObject(HBITMAP(gw^.vuBmp), SizeOf(BITMAP), @bm);
       frames := gw^.vuFrames; if frames < 1 then frames := 101;
       if gw^.vu <> nil then vuFrame := Round(Clamp01(gw^.vu^) * (frames-1)) else vuFrame := 0;
-      DrawSprite(dc, HBITMAP(gw^.vuBmp), vuFrame, frames, 0, 8);
+      DrawSprite(mem, HBITMAP(gw^.vuBmp), vuFrame, frames, 0, 8);
     end;
 
     if gw^.console <> nil then
     begin
       s := EraDisplay(Round(gw^.console^));
-      SetBkMode(dc, TRANSPARENT);
-      SetTextColor(dc, RGB(230, 230, 230));
-      TextOut(dc, 8, LABEL_Y, PAnsiChar(@s[1]), Length(s));
+      SetBkMode(mem, TRANSPARENT);
+      SetTextColor(mem, RGB(230, 230, 230));
+      TextOut(mem, 8, LABEL_Y, PAnsiChar(@s[1]), Length(s));
     end;
+
+    BitBlt(dc, 0, 0, STRIP_W, STRIP_H, mem, 0, 0, SRCCOPY);
+    SelectObject(mem, old); DeleteObject(memBmp); DeleteDC(mem);
   finally
     EndPaint(hwnd, @ps);
   end;
