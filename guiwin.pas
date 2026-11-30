@@ -110,7 +110,7 @@ function AlphaBlend(dest: HDC; x1, y1, w1, h1: Integer; src: HDC;
 
 procedure DrawSprite(dc: HDC; bmp: HBITMAP; frame, frames, x, y: Integer);
 var
-  mem: HDC; old: HGDIOBJ; bm: BITMAP; fh: Integer; bf: BLENDFUNCTION;
+  mem: HDC; old: HGDIOBJ; bm: BITMAP; fh: Integer;
 begin
   if bmp = 0 then Exit;
   GetObject(bmp, SizeOf(BITMAP), @bm);
@@ -120,15 +120,13 @@ begin
   if frame < 0 then frame := 0; if frame >= frames then frame := frames-1;
   mem := CreateCompatibleDC(dc);
   old := SelectObject(mem, bmp);
-  bf.BlendOp := AC_SRC_OVER; bf.BlendFlags := 0;
-  bf.SourceConstantAlpha := 255; bf.AlphaFormat := AC_SRC_ALPHA;
-  AlphaBlend(dc, x, y, bm.bmWidth, fh, mem, 0, frame*fh, bm.bmWidth, fh, bf);
+  BitBlt(dc, x, y, bm.bmWidth, fh, mem, 0, frame*fh, SRCCOPY);
   SelectObject(mem, old);
   DeleteDC(mem);
 end;
 
 var
-  g_dllDir: ShortString = '';
+  g_dllDir: AnsiString = '';
 
 procedure DllLog(s: ShortString);
 var f: TextFile;
@@ -138,7 +136,7 @@ begin
   WriteLn(f, s); CloseFile(f);
 end;
 
-function DllDir: ShortString;
+function DllDir: AnsiString;
 var
   mbi: MEMORY_BASIC_INFORMATION;
   h: HMODULE;
@@ -154,7 +152,7 @@ begin
   DllLog('DllDir=[' + g_dllDir + '] bgExists=' + BoolToStr(FileExists(g_dllDir + 'assets\neve\background.png')));
 end;
 
-function AssetPath(name: ShortString): ShortString;
+function AssetPath(name: ShortString): AnsiString;
 begin
   Result := DllDir + 'assets\' + name;
 end;
@@ -172,7 +170,7 @@ begin
   else Result:='Neve 1073'; end;
 end;
 
-procedure ReadVuConfig(path: ShortString; var minDb, maxDb: Double; var frames: Integer);
+procedure ReadVuConfig(path: AnsiString; var minDb, maxDb: Double; var frames: Integer);
 var ini: TIniFile;
 begin
   minDb := -40; maxDb := 3; frames := 101;
@@ -202,7 +200,7 @@ begin
   else Result := x; end;
 end;
 
-procedure ReadKnobsConfig(path: ShortString; var curves: array of Integer);
+procedure ReadKnobsConfig(path: AnsiString; var curves: array of Integer);
 var ini: TIniFile; i: Integer;
 begin
   for i := 0 to 13 do curves[i] := 0;
@@ -229,7 +227,7 @@ var
   old2: HGDIOBJ;
   bm: BITMAP;
   era, i, frames, knobFrame, vuFrame: Integer;
-  path: ShortString;
+  path: AnsiString;
   s: ShortString;
   cx, cy: Integer;
 begin
@@ -443,7 +441,7 @@ const
   );
 
 var
-  g_dllDir: ShortString = '';
+  g_dllDir: AnsiString = '';
 
 function Clamp01(v: Double): Double;
 begin if v<0 then Exit(0); if v>1 then Exit(1); Result:=v; end;
@@ -472,7 +470,7 @@ begin
 end;
 
 { Locate the directory of the loaded plugin by scanning /proc/self/maps. }
-function DllDir: ShortString;
+function DllDir: AnsiString;
 var f: TextFile; line: ShortString; p: Integer;
 begin
   if g_dllDir<>'' then Exit(g_dllDir);
@@ -497,14 +495,14 @@ begin
   Result := g_dllDir;
 end;
 
-function AssetPath(name: ShortString): ShortString;
+function AssetPath(name: ShortString): AnsiString;
 begin
   Result := DllDir + 'Assets/' + name;
   if not FileExists(Result) then
     Result := DllDir + 'assets/' + name;
 end;
 
-procedure ReadVuConfig(path: ShortString; var minDb, maxDb: Double; var frames: Integer);
+procedure ReadVuConfig(path: AnsiString; var minDb, maxDb: Double; var frames: Integer);
 var ini: TIniFile;
 begin
   minDb := -40; maxDb := 3; frames := 101;
@@ -534,7 +532,7 @@ begin
   else Result := x; end;
 end;
 
-procedure ReadKnobsConfig(path: ShortString; var curves: array of Integer);
+procedure ReadKnobsConfig(path: AnsiString; var curves: array of Integer);
 var ini: TIniFile; i: Integer;
 begin
   for i := 0 to 13 do curves[i] := 0;
@@ -551,7 +549,7 @@ begin
   end;
 end;
 
-function DecodePng(const path: ShortString): TDecoded;
+function DecodePng(const path: AnsiString): TDecoded;
 var fs: TFileStream; rdr: TFPReaderPNG; img: TFPMemoryImage;
     x, y, w, h: Integer; c: TFPColor;
 begin
@@ -895,7 +893,7 @@ const
   );
 
 var
-  g_dllDir: ShortString = '';
+  g_dllDir: AnsiString = '';
   g_viewClass: id;
   g_key: Pointer;
   g_assocKey: Byte;
@@ -965,8 +963,8 @@ begin
   else Result:='Neve 1073'; end;
 end;
 
-function DllDir: ShortString;
-var info: dl_info; p: Pointer; path: ShortString; k: Integer;
+function DllDir: AnsiString;
+var info: dl_info; p: Pointer; path: AnsiString; k: Integer;
 begin
   if g_dllDir<>'' then Exit(g_dllDir);
   p := @DllDir;
@@ -982,14 +980,14 @@ begin
   Result := g_dllDir;
 end;
 
-function AssetPath(name: ShortString): ShortString;
+function AssetPath(name: ShortString): AnsiString;
 begin
   Result := DllDir + 'Assets/' + name;
   if not FileExists(Result) then
     Result := DllDir + 'assets/' + name;
 end;
 
-procedure ReadVuConfig(path: ShortString; var minDb, maxDb: Double; var frames: Integer);
+procedure ReadVuConfig(path: AnsiString; var minDb, maxDb: Double; var frames: Integer);
 var ini: TIniFile;
 begin
   minDb := -40; maxDb := 3; frames := 101;
@@ -1019,7 +1017,7 @@ begin
   else Result := x; end;
 end;
 
-procedure ReadKnobsConfig(path: ShortString; var curves: array of Integer);
+procedure ReadKnobsConfig(path: AnsiString; var curves: array of Integer);
 var ini: TIniFile; i: Integer;
 begin
   for i := 0 to 13 do curves[i] := 0;
@@ -1036,7 +1034,7 @@ begin
   end;
 end;
 
-function DecodePng(const path: ShortString): TDecoded;
+function DecodePng(const path: AnsiString): TDecoded;
 var fs: TFileStream; rdr: TFPReaderPNG; img: TFPMemoryImage;
     x, y, w, h: Integer; c: TFPColor;
 begin
