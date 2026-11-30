@@ -130,6 +130,14 @@ end;
 var
   g_dllDir: ShortString = '';
 
+procedure DllLog(s: ShortString);
+var f: TextFile;
+begin
+  AssignFile(f, 'C:\Users\LeMonstre\AppData\Local\chaldll.txt');
+  {$I-} Rewrite(f); {$I+}
+  WriteLn(f, s); CloseFile(f);
+end;
+
 function DllDir: ShortString;
 var
   mbi: MEMORY_BASIC_INFORMATION;
@@ -137,12 +145,13 @@ var
   buf: array[0..MAX_PATH] of Char;
 begin
   if g_dllDir <> '' then Exit(g_dllDir);
-  VirtualQuery(@EraName, @mbi, SizeOf(mbi));
+  VirtualQuery(@g_dllDir, @mbi, SizeOf(mbi));
   h := HMODULE(mbi.AllocationBase);
   FillChar(buf, SizeOf(buf), 0);
   GetModuleFileNameA(h, buf, MAX_PATH);
   g_dllDir := ExtractFilePath(StrPas(buf));
   Result := g_dllDir;
+  DllLog('DllDir=[' + g_dllDir + '] bgExists=' + BoolToStr(FileExists(g_dllDir + 'assets\neve\background.png')));
 end;
 
 function AssetPath(name: ShortString): ShortString;
