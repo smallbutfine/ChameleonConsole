@@ -227,22 +227,7 @@ begin
   if (id<>nil) and (StrComp(id,CLAP_EXT_STATE)=0) then Exit(@g_state);
   Result:=nil;
 end;
-procedure plugin_on_main_thread(plugin:pointer); cdecl;
-var pd:PPluginData; i:Integer; ev:clap_event_param_value_t;
-begin
-  pd:=PPluginData(PClapPlugin(plugin)^.plugin_data);
-  GuiPump(pd^.gw);
-  if pd^.out_events<>nil then
-  for i:=0 to NUM_PARAMS-1 do
-    if pd^.params[i]<>pd^.last_params[i] then
-    begin
-      FillChar(ev,SizeOf(ev),0);
-      ev.header.size:=SizeOf(ev); ev.header.evt_type:=CLAP_EVENT_PARAM_VALUE;
-      ev.param_id:=i; ev.value:=pd^.params[i];
-      pd^.out_events^.try_push(pd^.out_events^.ctx, @ev.header);
-      pd^.last_params[i]:=pd^.params[i];
-    end;
-end;
+procedure plugin_on_main_thread(plugin:pointer); cdecl; begin GuiPump(PPluginData(PClapPlugin(plugin)^.plugin_data)^.gw); end;
 
 { ---- param metadata ---- }
 function ParamName(i:Integer):PAnsiChar; cdecl;
