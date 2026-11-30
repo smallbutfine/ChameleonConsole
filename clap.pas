@@ -177,16 +177,17 @@ type
   end;
   PClapGuiResizeHints = ^clap_gui_resize_hints_t;
 
+  PUInt32 = ^c_uint32;
   clap_plugin_gui_t = record
     is_api_supported: function(plugin: pointer; api: PAnsiChar; is_floating: clap_bool): clap_bool; cdecl;
     get_preferred_api: function(plugin: pointer; api: PPAnsiChar; is_floating: PClapBool): clap_bool; cdecl;
     create: function(plugin: pointer; api: PAnsiChar; is_floating: clap_bool): clap_bool; cdecl;
     destroy: procedure(plugin: pointer); cdecl;
     set_scale: function(plugin: pointer; scale: c_double): clap_bool; cdecl;
-    get_size: function(plugin: pointer; width: PClapSize; height: PClapSize): clap_bool; cdecl;
+    get_size: function(plugin: pointer; width: PUInt32; height: PUInt32): clap_bool; cdecl;
     can_resize: function(plugin: pointer): clap_bool; cdecl;
     get_resize_hints: function(plugin: pointer; hints: PClapGuiResizeHints): clap_bool; cdecl;
-    adjust_size: function(plugin: pointer; width: PClapSize; height: PClapSize): clap_bool; cdecl;
+    adjust_size: function(plugin: pointer; width: PUInt32; height: PUInt32): clap_bool; cdecl;
     set_size: function(plugin: pointer; width: c_uint32; height: c_uint32): clap_bool; cdecl;
     set_parent: function(plugin: pointer; window: PClapWindow): clap_bool; cdecl;
     set_transient: function(plugin: pointer; window: PClapWindow): clap_bool; cdecl;

@@ -74,6 +74,7 @@ var p: PClapPlugin; pd: PPluginData; i: Integer;
 begin
   if (id=nil) or (StrComp(id,g_descriptor.id)<>0) then Exit(nil);
   New(pd);
+  FillChar(pd^,SizeOf(pd^),0);
   pd^.host:=host; pd^.sample_rate:=0; pd^.max_frames:=0;
   pd^.dsp := PDSPInstance(instantiate_dsp(nil, 44100.0, nil, nil));
   for i:=0 to NUM_PARAMS-1 do pd^.params[i] := 0;
@@ -194,10 +195,10 @@ function gui_create(plugin:pointer; api:PAnsiChar; f:clap_bool):clap_bool; cdecl
 var pd:PPluginData; begin pd:=PPluginData(PClapPlugin(plugin)^.plugin_data); pd^.gw.gain:=@pd^.params[P_VOLUME]; pd^.gw.console:=@pd^.params[P_CONSOLE]; pd^.gw.params:=@pd^.params[0]; pd^.gw.host:=pd^.host; pd^.gw.loadedConsole:=-1; Result:=GuiCreate(pd^.gw,90,852); end;
 procedure gui_destroy(plugin:pointer); cdecl; begin GuiDestroy(PPluginData(PClapPlugin(plugin)^.plugin_data)^.gw); end;
 function gui_set_scale(plugin:pointer; s:c_double):clap_bool; cdecl; begin Result:=True; end;
-function gui_get_size(plugin:pointer; w:PClapSize; h:PClapSize):clap_bool; cdecl; begin if w<>nil then w^:=90; if h<>nil then h^:=852; Result:=True; end;
+function gui_get_size(plugin:pointer; w:PUInt32; h:PUInt32):clap_bool; cdecl; begin if w<>nil then w^:=90; if h<>nil then h^:=852; Result:=True; end;
 function gui_can_resize(plugin:pointer):clap_bool; cdecl; begin Result:=False; end;
 function gui_get_resize_hints(plugin:pointer; h:PClapGuiResizeHints):clap_bool; cdecl; begin Result:=False; end;
-function gui_adjust_size(plugin:pointer; w:PClapSize; h:PClapSize):clap_bool; cdecl; begin Result:=True; end;
+function gui_adjust_size(plugin:pointer; w:PUInt32; h:PUInt32):clap_bool; cdecl; begin Result:=True; end;
 function gui_set_size(plugin:pointer; w:c_uint32; h:c_uint32):clap_bool; cdecl; begin Result:=True; end;
 function gui_set_parent(plugin:pointer; win:PClapWindow):clap_bool; cdecl; begin if win<>nil then GuiSetParent(PPluginData(PClapPlugin(plugin)^.plugin_data)^.gw, win^.ptr); Result:=True; end;
 function gui_set_transient(plugin:pointer; win:PClapWindow):clap_bool; cdecl; begin Result:=True; end;
