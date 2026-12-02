@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Handbuch</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Handbuch</p>
+  <nav><a href="index.html">Überblick</a><a href="concepts.html">Signalweg</a><a href="docs.html">Doku</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>Schnellstart</h2>
+  <ol>
+    <li>Plugin installieren (CLAP oder VST3) und im DAW neu einlesen.</li>
+    <li><strong>Chameleon Console</strong> auf einen Mono-Kanal legen.</li>
+    <li><strong>Das Ära-Label</strong> unter dem VU anklicken, bis der Ton passt.</li>
+    <li><strong>Trim</strong> für die Eingangsleistung, dann <strong>Drive</strong> für die Ventil-Last.</li>
+    <li>Mit <strong>HPF / LPF</strong> und dem <strong>3-Band-EQ</strong> formen; <strong>Lux / Gloss / Tape</strong> nach Geschmack.</li>
+    <li>Das ballistische <strong>VU</strong> beobachten — es zeigt den Post-Fader-Ausgang, nicht das trockene Signal.</li>
+  </ol>
+  <div class="note">Der Zug ist <strong>mono</strong> — eine Instanz pro Kanal. Die Ära ändert die ganze
+  Stimme (Übertrager, Sättigung, EQ-Abstimmung, Ausgangsstufe) gemeinsam.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Die Knöpfe (oben nach unten)</h2>
+  <table>
+    <thead><tr><th>Knopf</th><th>Bereich</th><th>Wirkung</th></tr></thead>
+    <tbody>
+      <tr><td>Tape</td><td>an/aus</td><td>80er-Bandmaschinen-Glue: Wow/Flutter, Drive, Softener.</td></tr>
+      <tr><td>Drive</td><td>0–100 %</td><td>Preamp-Sättigung — wie hart die Ventile arbeiten.</td></tr>
+      <tr><td>HPF</td><td>Bypass / 50 / 80 / 160 / 300 Hz</td><td>High-Pass — Rumpeln entfernen.</td></tr>
+      <tr><td>LPF</td><td>6k – 22k Hz</td><td>Low-Pass — Höhen abrunden.</td></tr>
+      <tr><td>Hi Freq / Gain</td><td>Hz / dB</td><td>High-Shelf — Air und Glanz.</td></tr>
+      <tr><td>Mid Freq / Gain</td><td>Hz / dB</td><td>Mid-Bell — Präsenz und Körper (Q je Ära).</td></tr>
+      <tr><td>Lo Freq / Gain</td><td>Hz / dB</td><td>Low-Shelf — Wärme und Gewicht.</td></tr>
+      <tr><td>Volume</td><td>−24…+12 dB</td><td>Ausgangsfader in den Hard-Clip.</td></tr>
+      <tr><td>Gloss</td><td>0–1</td><td>Hochton-Glättung.</td></tr>
+      <tr><td>Lux</td><td>0–1</td><td>Transienten-/Air-Enhancer.</td></tr>
+      <tr><td>Trim</td><td>±30 dB</td><td>Saubere Eingangsleistung in Übertrager/Sättigung (unten, wie am echten Pult).</td></tr>
+    </tbody>
+  </table>
+  <p>Die Anordnung folgt einem echten Pult: Tonregler in der Mitte, Ausgangsfader (Volume) unten,
+  Eingangs-Trim ganz unten. Die Bildreihenfolge ist nur Konvention — sie ändert nicht die DSP-Kette
+  (siehe <a href="concepts.html">Signalweg</a>).</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Ära wechseln &amp; VU</h2>
+  <p>Das Label unter dem VU zeigt das aktuelle Pult. <strong>Anklicken</strong> wechselt zur nächsten
+  Ära; Hintergrund, Knöpfe und VU wechseln mit. Ein Ziehen über das Label wechselt <em>nicht</em> — nur
+  ein sauberer Klick.</p>
+  <h3>VU kalibrieren — <code>vu.ini</code></h3>
+  <pre>[vu]
+min_db=-40
+max_db=3
+frames=101
+attack_ms=130
+release_ms=130
+damping=0.65</pre>
+  <p><code>attack_ms</code>/<code>release_ms</code> setzen die Einschwingzeit (echtes Drehspul-VU
+  ~300 ms auf 99 %, ~150 ms auf 80 %); <code>damping</code> den Überschwung.</p>
+  <h3>Knopf-Taper — <code>knobs.ini</code></h3>
+  <pre>[trim]
+curve=linear
+[volume]
+curve=log</pre>
+  <p><code>linear</code>, <code>log</code> oder <code>reverse</code>.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Installation</h2>
+  <ul>
+    <li><strong>CLAP:</strong> <code>%LOCALAPPDATA%\Programs\Common\CLAP\</code> (Win), <code>~/.clap/</code> (Linux), <code>~/Library/Audio/Plug-Ins/CLAP/</code> (mac).</li>
+    <li><strong>VST3:</strong> <code>C:\Program Files\Common Files\VST3\</code> (Win), <code>~/.vst3/</code> (Linux), <code>~/Library/Audio/Plug-Ins/VST3/</code> (mac).</li>
+  </ul>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — ein 17-Ären-Konsolen-Kanalzug in FreePascal.</p>
+  <p><a href="index.html">Überblick</a> · <a href="concepts.html">Signalweg</a> · <a href="docs.html">Doku</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

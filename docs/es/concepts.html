@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Conceptos y cadena de señal</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+.chain{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:ui-monospace,Consolas,monospace;font-size:.82em;line-height:1.9;color:#8b949e;overflow-x:auto}
+.chain b{color:#58a6ff}.chain .era{color:#d29922}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Conceptos y cadena de señal</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="../zh/index.html">ZH</a></nav>
+  <nav><a href="index.html">Resumen</a><a href="docs.html">Docs</a><a href="manual.html">Manual</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>Un canal, diecisiete consolas</h2>
+  <p>ChameleonConsole es un canal <strong>mono</strong>. No es una <em>colección</em> de módulos
+  separados, sino un canal cuyo <em>carácter</em> cambia con la era de consola seleccionada. Al elegir
+  una era cambian juntos el transformador de entrada, la curva de saturación, la voz del EQ y la etapa
+  de salida — exactamente como una consola real de esa época colorearía una señal. También cambian las
+  perillas y el fondo, así que el canal <em>parece</em> la consola de la que suena.</p>
+  <p>Esta página está escrita para ingenieros de audio. Describe qué hace cada etapa y qué diferencia a
+  cada era — no cómo está organizado el código (eso está en <a href="docs.html">Docs</a>).</p>
+</div></section>
+
+<section><div class="container">
+  <h2>La cadena de señal</h2>
+  <p>Todas las eras usan la misma topología. El orden de abajo es el orden real que recorre la señal,
+  de la entrada al fader de salida:</p>
+  <div class="chain">
+    <b>IN</b> → <b>Trim</b> (ganancia de entrada) → <span class="era">sobremuestreo 2×</span> →
+    <b>Transformador de entrada</b> (saturación de núcleo + asimetría + histéresis) →
+    <b>Saturación de preamp</b> (curva según era) →
+    <b>HPF</b> → <b>LPF</b> →
+    <b>EQ de 3 bandas</b> (low shelf → mid bell → high shelf, todos ZDF de variables de estado) →
+    <b>Transformador de salida</b> (saturación de núcleo + asimetría + histéresis) →
+    <b>Tape</b> (opcional) → <b>Gloss</b> (suavizado de graves) → <b>Lux</b> (transientes/aire) →
+    <b>Limitador de slew + soft clip</b> → <span class="era">½× downsampling</span> →
+    <b>Makeup × Volume</b> → <b>Hard clip</b> → <b>OUT</b>
+  </div>
+  <div class="note"><strong>¿Por qué sobremuestreo 2×?</strong> El transformador y la saturación generan
+  armónicos. A doble frecuencia de muestreo, los primeros productos de aliasing quedan tan arriba que los
+  filtros FIR de media banda los eliminan antes de que plieguen al rango audible. Los filtros
+  (HPF/LPF/EQ) corren por eso en el dominio sobremuestreado — así sus frecuencias de corte se comportan
+  suavemente y no “crujen” al barrerlas.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Las etapas en detalle</h2>
+  <h3>Trim y Drive</h3>
+  <p><strong>Trim</strong> es ganancia de entrada limpia (±30 dB) justo a la entrada, antes de todo
+  color. Ajusta cuán fuerte golpeas el transformador y la saturación — el control de “cuán alto entra al
+  desk”. <strong>Drive</strong> empuja la saturación del preamp (y al subir reduce algo el makeup para que
+  la salida quede cuerda) — el control de “cuán duro trabajan las válvulas”.</p>
+  <h3>Transformadores de entrada y salida</h3>
+  <p>Cada era tiene un par de transformadores (entrada mic/línea y salida de línea) definidos por tres
+  números: <em>saturación de núcleo</em>, <em>asimetría</em> (el sesgo de continua/harmónicos pares que da
+  “peso”) e <em>histéresis</em> (la memoria del núcleo). Un desk de estado sólido (Mackie VLZ) los omite.</p>
+  <h3>Saturación de preamp — la voz de la era</h3>
+  <table>
+    <thead><tr><th>Familia de curva</th><th>Eras</th><th>Carácter</th></tr></thead>
+    <tbody>
+      <tr><td>Soft-clip de válvula (asimétrico 12AX7)</td><td>Neve 1073, EMI REDD, Telefunken V72</td><td>Cálido, redondo, pares; el grosor “Neve” clásico.</td></tr>
+      <tr><td>Slew + compresión senoidal</td><td>API 500, Mackie VLZ, Helios 69</td><td>Rápido, punzante, frontal; el “snap” API.</td></tr>
+      <tr><td>Suavizado cúbico</td><td>SSL 4000G, UA Classic</td><td>Casi limpio con rodilla suave; el “glue” SSL.</td></tr>
+      <tr><td>Soft-clip exponencial (±0.95 / ±0.92 / ±0.9 / ±0.98)</td><td>Neve ISA, RCA SR-780, Detroit, MCI JH</td><td>Redondeo controlado de picos; de la suavidad ISA al “slam” MCI.</td></tr>
+      <tr><td>Compresión senoidal</td><td>Hybrid</td><td>Entrada API en salida Neve — lo mejor de ambos.</td></tr>
+      <tr><td>Ultra-limpio (sin saturación)</td><td>Studer 169, Polar Nordic, Harrison 32C</td><td>Transparente; solo transformadores y EQ colorean.</td></tr>
+    </tbody>
+  </table>
+  <h3>Filtros y EQ</h3>
+  <p><strong>HPF</strong> y <strong>LPF</strong> son filtros de posiciones discretas (la perilla pasa por
+  pocas frecuencias musicales — p. ej. HPF bypass/50/80/160/300 Hz, LPF 6k–22k). El <strong>EQ de 3
+  bandas</strong> es low shelf, mid bell y high shelf, cada uno con frecuencia y ganancia. La Q del mid bell
+  se vocea por era (API/Hybrid/Detroit boost más ancho y corte más estrecho; SSL boost ancho; MCI Q
+  dependiente de frecuencia) — gran parte de por qué dos desks con “el mismo” EQ suenan distinto.</p>
+  <h3>Tape, Gloss, Lux</h3>
+  <p><strong>Tape</strong> añade wow/flutter, algo de drive y un softener — el glue de la grabadora de los
+  80. <strong>Gloss</strong> suaviza el final de agudos (cuánto “aire” se deja fuera). <strong>Lux</strong>
+  es un realzador de transientes/aire — “brillo sin dureza”.</p>
+  <h3>Salida y VU</h3>
+  <p>Tras el transformador de salida y los controles de carácter, un <strong>limitador de slew</strong> y un
+  <strong>soft clip cúbico</strong> atrapan picos; makeup y <strong>Volume</strong> fijan el nivel final
+  hacia un hard clip. El <strong>VU</strong> lee la salida post-fader como una aguja real de 2.º orden
+  (inercia, leve sobrepaso) — muestra lo que el desk entrega, no la entrada seca.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Las diecisiete eras</h2>
+  <p>Cada era es una voz de desk completa. La tabla lista el carácter del transformador
+  (saturación de núcleo / asimetría / histéresis, escala 0–1) y la familia de saturación.</p>
+  <table>
+    <thead><tr><th>#</th><th>Era</th><th>Entrada (sat/asim/hist)</th><th>Salida (sat/asim/hist)</th><th>Saturación</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Neve 1073</td><td>0.050 / 0.030 / 0.120</td><td>0.065 / 0.025 / 0.100</td><td>Soft-clip de válvula</td></tr>
+      <tr><td>1</td><td>API 500</td><td>0.070 / 0.040 / 0.060</td><td>0.080 / 0.020 / 0.050</td><td>Slew + seno</td></tr>
+      <tr><td>2</td><td>SSL 4000G</td><td>0.040 / 0.050 / 0.140</td><td>0.050 / 0.045 / 0.130</td><td>Suavizado cúbico</td></tr>
+      <tr><td>3</td><td>Neve ISA</td><td>0.050 / 0.030 / 0.120</td><td>0.060 / 0.025 / 0.100</td><td>Soft-clip exp. ±0.95</td></tr>
+      <tr><td>4</td><td>Mackie VLZ</td><td colspan="2">estado sólido — transformadores omitidos</td><td>Slew + seno</td></tr>
+      <tr><td>5</td><td>EMI REDD</td><td>0.045 / 0.060 / 0.130</td><td>0.050 / 0.055 / 0.125</td><td>Soft-clip de válvula</td></tr>
+      <tr><td>6</td><td>UA Classic</td><td>0.048 / 0.035 / 0.120</td><td>0.060 / 0.025 / 0.100</td><td>Suavizado cúbico</td></tr>
+      <tr><td>7</td><td>Telefunken V72</td><td>0.065 / 0.020 / 0.110</td><td>0.070 / 0.015 / 0.100</td><td>Soft-clip de válvula</td></tr>
+      <tr><td>8</td><td>Helios 69</td><td>0.052 / 0.070 / 0.100</td><td>0.055 / 0.065 / 0.095</td><td>Slew + seno</td></tr>
+      <tr><td>9</td><td>Hybrid</td><td>0.070 / 0.040 / 0.060</td><td>0.065 / 0.025 / 0.100</td><td>Compresión senoidal</td></tr>
+      <tr><td>10</td><td>RCA SR-780</td><td>0.055 / 0.060 / 0.140</td><td>0.062 / 0.035 / 0.105</td><td>Soft-clip exp. ±0.92</td></tr>
+      <tr><td>11</td><td>Detroit (Motown)</td><td>0.040 / 0.085 / 0.130</td><td>0.058 / 0.030 / 0.100</td><td>Soft-clip exp. ±0.90</td></tr>
+      <tr><td>12</td><td>Studer 169</td><td>0.020 / 0.015 / 0.040</td><td>0.025 / 0.018 / 0.035</td><td>Ultra-limpio</td></tr>
+      <tr><td>13</td><td>Polar Nordic</td><td>0.045 / 0.028 / 0.090</td><td>0.050 / 0.022 / 0.075</td><td>Ultra-limpio</td></tr>
+      <tr><td>14</td><td>Harrison 32C</td><td>0.015 / 0.012 / 0.030</td><td>0.018 / 0.014 / 0.025</td><td>Ultra-limpio</td></tr>
+      <tr><td>15</td><td>Trident A-Range</td><td>0.030 / 0.015 / 0.040</td><td>0.035 / 0.012 / 0.045</td><td>Soft-clip exp. ±0.98</td></tr>
+      <tr><td>16</td><td>MCI JH Series</td><td>0.040 / 0.025 / 0.060</td><td>0.055 / 0.028 / 0.080</td><td>Soft-clip exp. ±0.98</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Inexactitud de componentes.</strong> Un desk real nunca tiene dos canales
+  idénticos bit a bit. ChameleonConsole añade una pequeña varianza aleatoria por instancia a la saturación
+  del núcleo (<code>inaccuracy.ini</code> por era), así dos instancias de la misma era suenan sutilmente
+  distinto — canales mono con carácter individual.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Niveles y VU</h2>
+  <p>El VU se calibra por era con <code>vu.ini</code> (0 VU ≈ −18 dBFS, tope un poco sobre 0 VU). Es una
+  <strong>aguja de 2.º orden</strong>: una frecuencia natural fijada por el asentamiento, con amortiguación
+  que da el leve sobrepaso de un medidor de bobina móvil real. Lee la salida post-fader en dB, así que en
+  un pasaje fuerte la aguja sube y se asienta como un Sifam o Simpson — no el salto casi instantáneo de un PPM.</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — un canal de consola de 17 eras en FreePascal.</p>
+  <p><a href="index.html">Resumen</a> · <a href="docs.html">Docs</a> · <a href="manual.html">Manual</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

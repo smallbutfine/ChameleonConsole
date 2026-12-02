@@ -9,6 +9,11 @@
 .crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
 .crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
 .crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
 </style>
 </head>
 <body>
@@ -23,44 +28,79 @@
 <header><div class="container">
   <h1><img src="chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
   <p class="subtitle">Manual</p>
-  <nav><a href="index.html">Overview</a><a href="docs.html">Docs</a></nav>
+  <nav><a href="index.html">Overview</a><a href="concepts.html">Signal Chain</a><a href="docs.html">Docs</a></nav>
 </div></header>
 
 <section><div class="container">
-  <h2>Quick Start</h2>
+  <h2>Quick start</h2>
   <ol>
-    <li>Flash the image / install the plugin (CLAP or VST3) into your DAW's plugin folder.</li>
-    <li>Insert ChameleonConsole on a channel.</li>
-    <li><strong>Click the era label</strong> (under the VU) to cycle console eras until the tone is right.</li>
-    <li>Drag the knobs: Trim, Drive, HPF/LPF, EQ, Lux/Gloss, Tape, Volume.</li>
-    <li>Watch the ballistic VU; the DAW value follows the knob.</li>
+    <li>Install the plugin (CLAP or VST3) into your DAW's plug-in folder and rescan.</li>
+    <li>Insert <strong>Chameleon Console</strong> on a mono channel.</li>
+    <li><strong>Click the era label</strong> under the VU to cycle through the 17 desks until the tone is right.</li>
+    <li>Set <strong>Trim</strong> for how hard you hit the desk, then <strong>Drive</strong> for how hard the valves work.</li>
+    <li>Shape with <strong>HPF / LPF</strong> and the <strong>3-band EQ</strong>; add <strong>Lux / Gloss / Tape</strong> to taste.</li>
+    <li>Watch the ballistic <strong>VU</strong> — it shows the post-fader output, not the dry input.</li>
   </ol>
+  <div class="note">The strip is <strong>mono</strong>. Use one instance per channel. The era
+  changes the whole voice — transformer, saturation, EQ voicing and output stage — together.</div>
 </div></section>
 
 <section><div class="container">
-  <h2>The Knobs</h2>
+  <h2>The knobs, top to bottom</h2>
   <table>
-    <thead><tr><th>Knob</th><th>What it does</th></tr></thead>
+    <thead><tr><th>Knob</th><th>Range</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td>Trim</td><td>Input gain (±24 dB) into the strip.</td></tr>
-      <tr><td>Drive</td><td>Preamp drive/saturation (0–100%).</td></tr>
-      <tr><td>HPF / LPF</td><td>High/low-pass filter frequency.</td></tr>
-      <tr><td>EQ Lo/Mid/Hi</td><td>Frequency + gain per band.</td></tr>
-      <tr><td>Lux / Gloss</td><td>Character/air controls (0–1).</td></tr>
-      <tr><td>Tape</td><td>Tape emulation on/off.</td></tr>
-      <tr><td>Volume</td><td>Output gain (-24…12 dB).</td></tr>
+      <tr><td>Tape</td><td>on/off</td><td>80s tape-machine glue: wow/flutter, drive, softener.</td></tr>
+      <tr><td>Drive</td><td>0–100 %</td><td>Preamp saturation — how hard the valves are working.</td></tr>
+      <tr><td>HPF</td><td>bypass / 50 / 80 / 160 / 300 Hz</td><td>High-pass — remove rumble and weight.</td></tr>
+      <tr><td>LPF</td><td>6k – 22k Hz</td><td>Low-pass — roll off the top.</td></tr>
+      <tr><td>Hi Freq / Hi Gain</td><td>Hz / dB</td><td>High shelf — air and sheen.</td></tr>
+      <tr><td>Mid Freq / Mid Gain</td><td>Hz / dB</td><td>Mid bell — presence and body (Q voiced per era).</td></tr>
+      <tr><td>Lo Freq / Lo Gain</td><td>Hz / dB</td><td>Low shelf — warmth and weight.</td></tr>
+      <tr><td>Volume</td><td>−24…+12 dB</td><td>Output fader into the hard clip.</td></tr>
+      <tr><td>Gloss</td><td>0–1</td><td>High-end smoothing — how much “air” is rolled off.</td></tr>
+      <tr><td>Lux</td><td>0–1</td><td>Transient/air enhancer — brightness without harshness.</td></tr>
+      <tr><td>Trim</td><td>±30 dB</td><td>Clean input gain into the transformer and saturation (bottom of the strip, as on a real desk).</td></tr>
     </tbody>
   </table>
+  <p>The knobs are laid out like a real console: the tone controls in the middle, the output
+  fader (Volume) low, and the input Trim at the very bottom. The order on screen is a visual
+  convention only — it does not change the order of the DSP chain (see
+  <a href="concepts.html">Signal Chain</a>).</p>
 </div></section>
 
 <section><div class="container">
-  <h2>Era Switch &amp; VU</h2>
-  <p>The label under the VU shows the current console (e.g. <em>Neve 1073</em>). <strong>Click it</strong>
-  to switch to the next era — the background, knobs and VU change to that era's set. The VU is ballistic
-  (real attack/release) and calibrated by <code>vu.ini</code>.</p>
-  <h3>Tuning the desk</h3>
-  <p>Edit <code>knobs.ini</code> in an era folder to change a knob's taper/curve (linear/log/reverse) —
-  like an old engineer tweaking the console to taste.</p>
+  <h2>Switching the era</h2>
+  <p>The label under the VU shows the current desk (e.g. <em>Neve 1073</em>). <strong>Click
+  it</strong> to move to the next era; the background, the knob set and the VU face all change
+  to that desk. A drag across the label does <em>not</em> switch — only a clean click does.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Calibrating the VU — <code>vu.ini</code></h2>
+  <p>Each era folder has a <code>vu.ini</code> next to the sprite. It sets the dB range that
+  maps to the needle and the meter's ballistics:</p>
+  <pre>[vu]
+min_db=-40      ; dBFS at the bottom of the scale
+max_db=3        ; dBFS at the top of the scale
+frames=101      ; sprite frames (0..100)
+attack_ms=130   ; 2nd-order settling (symmetric)
+release_ms=130
+damping=0.65    ; zeta — lower = more overshoot</pre>
+  <p><code>attack_ms</code>/<code>release_ms</code> set the needle's settling time (a real
+  moving-coil VU is ~300 ms to 99 %, ~150 ms to 80 %); <code>damping</code> sets the slight
+  overshoot. Edit these per era to match the meter you want that desk to wear.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Tuning a knob's taper — <code>knobs.ini</code></h2>
+  <p>Each era folder has a <code>knobs.ini</code>. Give any function a curve so the knob
+  feels right under your fingers — like an engineer tweaking the desk to taste:</p>
+  <pre>[trim]
+curve=linear
+[volume]
+curve=log</pre>
+  <p><code>linear</code>, <code>log</code> (more resolution at the bottom) or <code>reverse</code>.</p>
 </div></section>
 
 <section><div class="container">
@@ -69,12 +109,21 @@
     <li><strong>CLAP:</strong> <code>%LOCALAPPDATA%\Programs\Common\CLAP\</code> (Win), <code>~/.clap/</code> (Linux), <code>~/Library/Audio/Plug-Ins/CLAP/</code> (mac).</li>
     <li><strong>VST3:</strong> <code>C:\Program Files\Common Files\VST3\</code> (Win), <code>~/.vst3/</code> (Linux), <code>~/Library/Audio/Plug-Ins/VST3/</code> (mac).</li>
   </ul>
-  <p>Rescan plugins in your DAW. The strip appears as <strong>Chameleon Console</strong>.</p>
+  <p>The installer lets you choose per-user or system-wide, and CLAP, VST3 or both. Rescan
+  plug-ins in your DAW; the strip appears as <strong>Chameleon Console</strong>.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Component inaccuracy — <code>inaccuracy.ini</code></h2>
+  <p>A real desk's channels are never identical. <code>inaccuracy.ini</code> (per era) sets
+  the percentage of random component variance applied to the transformer core saturation, so
+  two instances of the same era sound subtly different — mono strips with individual
+  character.</p>
 </div></section>
 
 <footer><div class="container">
   <p>ChameleonConsole — a 17-era console channelstrip in FreePascal.</p>
-  <p><a href="index.html">Overview</a> · <a href="docs.html">Docs</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+  <p><a href="index.html">Overview</a> · <a href="concepts.html">Signal Chain</a> · <a href="docs.html">Docs</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
 </div></footer>
 </body>
 </html>

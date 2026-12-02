@@ -1,10 +1,78 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ChameleonConsole — 17 种调音台时代的通道条插件 (FreePascal / CLAP)</title><link rel="stylesheet" href="../style.css"><style>.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}</style></head><body>
-<div class="crossbar"><a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a></div>
-<header><div class="container"><h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1><p class="subtitle">模拟 17 种经典调音台时代的单声道通道条插件 — DSP 用 FreePascal，CLAP + VST3</p><p class="tagline">从 Neve 1073 到 MCI JH — 真实弹道、校准 VU、精灵图旋钮。</p><nav><a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a></nav></div></header>
-<section><div class="container"><h2>这是什么</h2><p>ChameleonConsole 是一个单声道通道条插件，模拟 17 种经典调音台时代的音色与手感。DSP 用 FreePascal 编写（ZDF EQ/HPF/LPF、2× 过采样、变压器与磁带仿真）。格式/GUI 为 CLAP（通过 clap-wrapper 生成 VST3）。</p><img src="../mockup.png" alt="ChameleonConsole" style="max-width:100%;border:1px solid #30363d;border-radius:8px;margin:15px 0;"/>
-<div class="note">CLAP — 从 Neve 1073 到 MCI JH — 真实弹道、校准 VU、精灵图旋钮。</div></div></section>
-<section><div class="container"><h2>格式</h2><table><thead><tr><th>Format</th><th>Platform</th></tr></thead><tbody><tr><td><strong>CLAP</strong></td><td>Win / Linux / macOS</td></tr><tr><td><strong>VST3</strong></td><td>Win / Linux / macOS</td></tr><tr><td><strong>AUv2</strong></td><td>macOS (optional)</td></tr></tbody></table></div></section>
-<section><div class="container"><h2>功能</h2><div class="feature-grid"><div class="feature-card"><h3>17 种调音台时代</h3><p>Neve 1073 … MCI JH.</p></div><div class="feature-card"><h3>通道条 DSP</h3><p>ZDF EQ/HPF/LPF.</p></div><div class="feature-card"><h3>弹道 VU</h3><p>Attack/release + vu.ini.</p></div><div class="feature-card"><h3>精灵图 GUI</h3><p>Sprite knobs + VU.</p></div><div class="feature-card"><h3>可自动化</h3><p>15 params.</p></div><div class="feature-card"><h3>可调校</h3><p>knobs.ini.</p></div></div></div></section>
-<section><div class="container"><h2>构建</h2><pre>./build_all.bat</pre><p><a href="../docs.html">Docs</a> · <a href="../manual.html">Manual</a></p></div></section>
-<footer><div class="container"><p>ChameleonConsole.</p><p><a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a></p></div></footer>
-</body></html>
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — 17 时代调音台通道插件 (FreePascal / CLAP)</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header>
+  <div class="container">
+    <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+    <p class="subtitle">17 时代调音台通道插件 — DSP 用 FreePascal，CLAP + VST3</p>
+    <p class="tagline">从 Neve 1073 到 MCI JH — 真实弹道、校准 VU、精灵图旋钮。</p>
+    <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="index.html">ZH</a></nav>
+    <nav><a href="#overview">概览</a><a href="#formats">格式</a><a href="#features">特性</a><a href="concepts.html">信号链</a><a href="docs.html">文档</a><a href="manual.html">手册</a><a href="download.html">下载</a></nav>
+  </div>
+</header>
+
+<section id="overview"><div class="container">
+  <h2>这是什么</h2>
+  <p>ChameleonConsole 是一个<strong>单声道</strong>通道插件，模拟 17 个经典调音台时代的音色与手感——
+  从 <strong>Neve 1073</strong> 到 <strong>MCI JH Series</strong>。DSP 用 FreePascal 编写（ZDF 状态变量
+  EQ/HPF/LPF、2× 过采样、变压器与磁带仿真、最终 slew 限制器）。格式/界面为 CLAP（用 clap-wrapper
+  封装为 VST3）。</p>
+  <img src="../mockup.png" alt="ChameleonConsole channel strip" style="max-width:100%;border:1px solid #30363d;border-radius:8px;margin:15px 0;"/>
+  <div class="note"><strong>点击 VU 下方的时代标签</strong>切换调音台。拖动任意旋钮改变参数（DAW 会跟随）。</div>
+</div></section>
+
+<section id="formats"><div class="container">
+  <h2>格式</h2>
+  <table>
+    <thead><tr><th>格式</th><th>平台</th><th>方式</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CLAP</strong></td><td>Win / Linux / macOS</td><td>FreePascal 原生构建</td></tr>
+      <tr><td><strong>VST3</strong></td><td>Win / Linux / macOS</td><td>clap-wrapper</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="features"><div class="container">
+  <h2>特性</h2>
+  <div class="feature-grid">
+    <div class="feature-card"><h3>17 个调音台时代</h3><p>Neve 1073, API 500, SSL 4000G, Neve ISA, Mackie VLZ, EMI REDD, UA Classic, Telefunken V72, Helios 69, Hybrid, RCA SR-780, Detroit, Studer 169, Polar Nordic, Harrison 32C, Trident A-Range, MCI JH.</p></div>
+    <div class="feature-card"><h3>通道 DSP</h3><p>Trim, Drive, HPF, LPF, 三段 EQ（频率/增益）, Lux, Gloss, Tape, Volume。ZDF 滤波、2× 过采样、变压器/磁带、slew 限制器。</p></div>
+    <div class="feature-card"><h3>弹道 VU</h3><p>真实的起音/释放惯性（在 DSP 中），通过 <code>vu.ini</code> 校准（min/max dB、帧数）。</p></div>
+    <div class="feature-card"><h3>精灵图 GUI</h3><p>每时代背景、按功能划分的旋钮精灵条（101 帧）、VU 精灵。拖动旋转，点击标签切换。</p></div>
+    <div class="feature-card"><h3>可自动化</h3><p>全部 15 个参数可自动化；GUI 更改通知宿主（<code>request_callback</code>）。</p></div>
+    <div class="feature-card"><h3>可调</h3><p><code>knobs.ini</code> 按时代设定每个旋钮曲线——像老工程师一样调校。</p></div>
+  </div>
+</div></section>
+
+<section id="build"><div class="container">
+  <h2>构建</h2>
+  <pre>./build_all.bat            # CLAP + Windows VST3 + Deploy/
+./build_all.bat --check    # 检查工具链</pre>
+  <p>见 <a href="docs.html">文档</a> 与 <a href="manual.html">手册</a>。</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — FreePascal 的 17 时代调音台通道。</p>
+  <p><a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a> · <a href="https://github.com/smallbutfine/ChameleonConsole/releases">发布</a> · <a href="https://github.com/free-audio/clap">CLAP</a> · <a href="https://github.com/free-audio/clap-wrapper">clap-wrapper</a></p>
+</div></footer>
+</body>
+</html>

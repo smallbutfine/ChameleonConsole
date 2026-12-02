@@ -9,6 +9,11 @@
 .crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
 .crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
 .crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
 </style>
 </head>
 <body>
@@ -23,77 +28,109 @@
 <header><div class="container">
   <h1><img src="chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
   <p class="subtitle">Documentation</p>
-  <nav><a href="index.html">Overview</a><a href="manual.html">Manual</a></nav>
+  <nav><a href="index.html">Overview</a><a href="concepts.html">Signal Chain</a><a href="manual.html">Manual</a><a href="download.html">Download</a></nav>
 </div></header>
 
 <section><div class="container">
-  <h2>Project Layout</h2>
+  <h2>Formats</h2>
   <table>
-    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <thead><tr><th>Format</th><th>Platforms</th><th>How it is built</th></tr></thead>
     <tbody>
-      <tr><td><code>clap.pas</code></td><td>CLAP ABI (core + params + events + gui + state).</td></tr>
-      <tr><td><code>clapentry.pas</code></td><td>Exports <code>clap_entry</code>.</td></tr>
-      <tr><td><code>clapplugin.pas</code></td><td>Entry/factory/plugin, 15 params, state, GUI wiring, DSP glue.</td></tr>
-      <tr><td><code>ChannelStripDSP.pas</code></td><td>The channelstrip DSP (ZDF EQ/HPF/LPF, oversampling, transformer/tape, VU).</td></tr>
-      <tr><td><code>guiwin.pas</code></td><td>Win32 embedded strip (per-era bg, sprite knobs, VU, era label).</td></tr>
-      <tr><td><code>pngload.pas</code></td><td>PNG → HBITMAP (fcl-image).</td></tr>
-      <tr><td><code>hostcb.pas</code></td><td>FPC-mode cdecl helper + host notify.</td></tr>
-      <tr><td><code>build_all.bat</code></td><td>Multi-target build + VST3 wrapper + deploy.</td></tr>
+      <tr><td><strong>CLAP</strong></td><td>Windows / Linux / macOS</td><td>Native FreePascal build (x86_64 + arm64 on macOS).</td></tr>
+      <tr><td><strong>VST3</strong></td><td>Windows / Linux / macOS</td><td>Native clap-wrapper build.</td></tr>
     </tbody>
   </table>
+  <p>The CLAP is the primary format; VST3 is produced from the same CLAP through
+  <a href="https://github.com/free-audio/clap-wrapper">clap-wrapper</a>, so both formats share
+  one DSP and one GUI.</p>
 </div></section>
 
 <section><div class="container">
   <h2>Parameters (clap.params)</h2>
+  <p>All 15 parameters are automatable. The GUI writes the DSP's native units; incoming host
+  automation is applied in <code>process()</code>/<code>flush()</code>, and GUI changes are
+  pushed back to the host as <code>PARAM_VALUE</code> events.</p>
   <table>
-    <thead><tr><th>ID</th><th>Name</th><th>Range</th></tr></thead>
+    <thead><tr><th>ID</th><th>Name</th><th>Range</th><th>Unit</th></tr></thead>
     <tbody>
-      <tr><td>0</td><td>Console</td><td>0–16 (era)</td></tr>
-      <tr><td>1</td><td>Trim</td><td>-24…24 dB</td></tr>
-      <tr><td>2</td><td>Drive</td><td>0–100 %</td></tr>
-      <tr><td>3</td><td>HPF</td><td>0–500 Hz</td></tr>
-      <tr><td>4</td><td>LPF</td><td>1k–20k Hz</td></tr>
-      <tr><td>5–10</td><td>EQ Lo/Mid/Hi Freq/Gain</td><td>see manual</td></tr>
-      <tr><td>11</td><td>Lux</td><td>0–1</td></tr>
-      <tr><td>12</td><td>Gloss</td><td>0–1</td></tr>
-      <tr><td>13</td><td>Tape</td><td>0/1</td></tr>
-      <tr><td>14</td><td>Volume</td><td>-24…12 dB</td></tr>
+      <tr><td>0</td><td>Console</td><td>0–16</td><td>era index</td></tr>
+      <tr><td>1</td><td>Trim</td><td>−30…30</td><td>dB</td></tr>
+      <tr><td>2</td><td>Drive</td><td>0–1</td><td>normalized</td></tr>
+      <tr><td>3</td><td>HPF</td><td>0–4</td><td>step (bypass/50/80/160/300 Hz)</td></tr>
+      <tr><td>4</td><td>LPF</td><td>1000–20000</td><td>Hz</td></tr>
+      <tr><td>5 / 6</td><td>EQ Lo Freq / Gain</td><td>0–3 / −15…15</td><td>step / dB</td></tr>
+      <tr><td>7 / 8</td><td>EQ Mid Freq / Gain</td><td>0–5 / −15…15</td><td>step / dB</td></tr>
+      <tr><td>9 / 10</td><td>EQ Hi Freq / Gain</td><td>500–20000 / −15…15</td><td>Hz / dB</td></tr>
+      <tr><td>11</td><td>Lux</td><td>0–1</td><td>normalized</td></tr>
+      <tr><td>12</td><td>Gloss</td><td>0–1</td><td>normalized</td></tr>
+      <tr><td>13</td><td>Tape</td><td>0–1</td><td>on/off</td></tr>
+      <tr><td>14</td><td>Volume</td><td>0–1</td><td>normalized (−6…+18 dB)</td></tr>
     </tbody>
   </table>
-  <p>All automatable. GUI changes notify the host via <code>request_callback</code>; incoming
-  <code>PARAM_VALUE</code> events apply in <code>process()</code>/<code>flush()</code>.</p>
+  <div class="note">The GUI converts the 0–1 knob position to these native units (and back)
+  per parameter, so the host, the DSP and the knob all agree on the same value.</div>
 </div></section>
 
 <section><div class="container">
-  <h2>GUI &amp; Artwork</h2>
-  <p>Per-era assets in <code>assets/&lt;era&gt;/</code>: <code>background.png</code> (90×852),
-  <code>knobs/&lt;function&gt;.png</code> (50×5050 vertical sprite strips, 101 frames),
-  <code>vu.png</code> (90×7070, 101 frames). Loaded DLL-relative. Click the era label under the VU to
-  switch era; drag a knob to change its param.</p>
+  <h2>Project layout</h2>
+  <table>
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>clap.pas</code></td><td>CLAP ABI (core + params + events + gui + state + audio-ports).</td></tr>
+      <tr><td><code>clapentry.pas</code></td><td>Exports <code>clap_entry</code>.</td></tr>
+      <tr><td><code>clapplugin.pas</code></td><td>Entry/factory/plugin, 15 params, audio-ports, state, GUI wiring, DSP glue.</td></tr>
+      <tr><td><code>ChannelStripDSP.pas</code></td><td>The channelstrip DSP (ZDF EQ/HPF/LPF, 2× oversampling, transformer/tape, 2nd-order VU).</td></tr>
+      <tr><td><code>guiwin.pas</code></td><td>Embedded strip GUI (Win32 / X11 / Cocoa): per-era bg, sprite knobs, VU, era label.</td></tr>
+      <tr><td><code>pngload.pas</code></td><td>PNG decode (fcl-image) → bitmap / RGBA.</td></tr>
+      <tr><td><code>hostcb.pas</code></td><td>cdecl helpers + host notify.</td></tr>
+      <tr><td><code>build_all.bat</code></td><td>Multi-target build + VST3 wrapper + deploy/packaging.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="container">
+  <h2>Signal chain</h2>
+  <p>The DSP topology and the per-era differences (transformers, saturation families, EQ
+  voicing, component inaccuracy) are documented in <a href="concepts.html">Concepts &amp;
+  Signal Chain</a>.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>GUI &amp; artwork</h2>
+  <p>Per-era assets in <code>Assets/&lt;era&gt;/</code>: <code>background.png</code> (90×852),
+  <code>knobs/&lt;function&gt;.png</code> (vertical sprite strips, 101 frames),
+  <code>vu.png</code> (101 frames). Loaded DLL-relative. Click the era label under the VU to
+  switch era; drag a knob to change its param. The strip is fixed at 90×852 (the artwork's
+  native size) on every platform.</p>
   <h3>VU calibration — <code>vu.ini</code></h3>
   <pre>[vu]
 min_db=-40
 max_db=3
-frames=101</pre>
-  <p>The DSP provides a ballistic (attack/release) level in dB; the GUI maps it to a frame via this
-  calibration. 0 VU ≈ -18 dBFS.</p>
+frames=101
+attack_ms=130
+release_ms=130
+damping=0.65</pre>
+  <p>The DSP provides a 2nd-order ballistic level in dBFS; the GUI maps it to a frame via this
+  calibration. 0 VU ≈ −18 dBFS. See the <a href="manual.html">manual</a> for the ballistics.</p>
   <h3>Knob tuning — <code>knobs.ini</code></h3>
   <pre>[trim]
 curve=linear
 [volume]
 curve=log</pre>
-  <p>Per-function taper/curve so you can tune the desk like an old engineer.</p>
+  <p>Per-function taper/curve (linear/log/reverse) so you can tune the desk like an old engineer.</p>
 </div></section>
 
 <section><div class="container">
-  <h2>State &amp; Build</h2>
-  <p><code>clap.state</code> saves the gain + window size. Build with <code>./build_all.bat</code>
-  (CLAP + Windows VST3 + Deploy). macOS/Linux VST3 are native clap-wrapper builds.</p>
+  <h2>State &amp; build</h2>
+  <p><code>clap.state</code> saves <strong>all 15 parameters</strong> (so the era and every knob
+  value persist with the project). Build with <code>./build_all.bat</code> (CLAP + Windows VST3 +
+  Deploy). macOS/Linux VST3 are native clap-wrapper builds; the script produces version-stamped
+  CLAP/VST3 bundles, archives and installers for every target.</p>
 </div></section>
 
 <footer><div class="container">
   <p>ChameleonConsole — a 17-era console channelstrip in FreePascal.</p>
-  <p><a href="index.html">Overview</a> · <a href="manual.html">Manual</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+  <p><a href="index.html">Overview</a> · <a href="concepts.html">Signal Chain</a> · <a href="manual.html">Manual</a> · <a href="download.html">Download</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
 </div></footer>
 </body>
 </html>

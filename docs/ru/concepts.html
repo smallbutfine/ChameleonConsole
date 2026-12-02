@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Концепции и цепь сигнала</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+.chain{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:ui-monospace,Consolas,monospace;font-size:.82em;line-height:1.9;color:#8b949e;overflow-x:auto}
+.chain b{color:#58a6ff}.chain .era{color:#d29922}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Концепции и цепь сигнала</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="index.html">RU</a> <a href="../zh/index.html">ZH</a></nav>
+  <nav><a href="index.html">Обзор</a><a href="docs.html">Доки</a><a href="manual.html">Мануал</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>Один канал, семнадцать пультов</h2>
+  <p>ChameleonConsole — <strong>моно</strong>-канал. Это не <em>набор</em> отдельных модулей, а канал,
+  чей <em>характер</em> меняется с выбранной эпохой консоли. При выборе эпохи входной трансформатор,
+  кривая насыщения, тембр EQ и выходной каскад меняются вместе — именно так реальный пульт той эпохи
+  окрашивал бы сигнал. Меняются и ручки, и фон, так что канал <em>выглядит</em> как пульт, на который
+  он звучит.</p>
+  <p>Эта страница написана для звукоинженеров. Она описывает, что делает каждый каскад и чем различаются
+  эпохи — а не как устроен код (это в <a href="docs.html">Доках</a>).</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Цепь сигнала</h2>
+  <p>Все эпохи используют одну топологию. Порядок ниже — реальный порядок прохождения сигнала от входа
+  до выходного фейдера:</p>
+  <div class="chain">
+    <b>IN</b> → <b>Trim</b> (входное усиление) → <span class="era">передискретизация 2×</span> →
+    <b>Входной трансформатор</b> (насыщение сердечника + асимметрия + гистерезис) →
+    <b>Насыщение преампа</b> (кривая по эпохе) →
+    <b>HPF</b> → <b>LPF</b> →
+    <b>3-полосный EQ</b> (low shelf → mid bell → high shelf, все ZDF state-variable) →
+    <b>Выходной трансформатор</b> (насыщение сердечника + асимметрия + гистерезис) →
+    <b>Tape</b> (опц.) → <b>Gloss</b> (сглаживание ВЧ) → <b>Lux</b> (транзиенты/воздух) →
+    <b>Slew-лимитер + soft clip</b> → <span class="era">½× downsampling</span> →
+    <b>Makeup × Volume</b> → <b>Hard clip</b> → <b>OUT</b>
+  </div>
+  <div class="note"><strong>Зачем передискретизация 2×?</strong> Трансформатор и насыщение рождают
+  гармоники. При удвоенной частоте дискретизации первые продукты алиасинга оказываются достаточно
+  высоко, чтобы FIR-фильтры с полудиапазоном удалили их до того, как они сложатся в слышимый диапазон.
+  Фильтры (HPF/LPF/EQ) работают в передискретизированной области — поэтому их частоты среза ведут себя
+  плавно и не «трещат» при перестройке.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Каскады подробно</h2>
+  <h3>Trim и Drive</h3>
+  <p><strong>Trim</strong> — чистое входное усиление (±30 dB) сразу на входе, до всякой окраски.
+  Задаёт, как сильно вы бьёте в трансформатор и насыщение — регулятор «как громко входит в пульт».
+  <strong>Drive</strong> сильнее гонит насыщение преампа (и при росте немного снижает makeup, чтобы
+  выход оставался вменяемым) — регулятор «как тяжело работают лампы».</p>
+  <h3>Входной и выходной трансформаторы</h3>
+  <p>У каждой эпохи пара трансформаторов (вход mic/line и выход line), заданная тремя числами:
+  <em>насыщение сердечника</em>, <em>асимметрия</em> (сдвиг постоянной/чётных гармоник, дающий «вес») и
+  <em>гистерезис</em> (память сердечника). Твёрдотельный пульт (Mackie VLZ) их просто минует.</p>
+  <h3>Насыщение преампа — голос эпохи</h3>
+  <table>
+    <thead><tr><th>Семейство кривой</th><th>Эпохи</th><th>Характер</th></tr></thead>
+    <tbody>
+      <tr><td>Ламповый soft-clip (асимметричный 12AX7)</td><td>Neve 1073, EMI REDD, Telefunken V72</td><td>Тёплый, округлый, чётные; классическая «толщина» Neve.</td></tr>
+      <tr><td>Slew + синус-компрессия</td><td>API 500, Mackie VLZ, Helios 69</td><td>Быстрый, панчевый, фронтальный; API-«snap».</td></tr>
+      <tr><td>Кубическое смягчение</td><td>SSL 4000G, UA Classic</td><td>Почти чистый с мягким коленом; SSL-«glue».</td></tr>
+      <tr><td>Экспоненциальный soft-clip (±0.95 / ±0.92 / ±0.9 / ±0.98)</td><td>Neve ISA, RCA SR-780, Detroit, MCI JH</td><td>Контролируемое скругление пиков; от мягкости ISA до MCI-«slam».</td></tr>
+      <tr><td>Синус-компрессия</td><td>Hybrid</td><td>Вход API в выход Neve — лучшее из обоих.</td></tr>
+      <tr><td>Ультра-чистый (без насыщения)</td><td>Studer 169, Polar Nordic, Harrison 32C</td><td>Прозрачный; окрашивают только трансформаторы и EQ.</td></tr>
+    </tbody>
+  </table>
+  <h3>Фильтры и EQ</h3>
+  <p><strong>HPF</strong> и <strong>LPF</strong> — фильтры с дискретными позициями (ручка проходит
+  немного музыкальных частот — напр. HPF bypass/50/80/160/300 Гц, LPF 6k–22k). <strong>3-полосный EQ</strong> —
+  low shelf, mid bell и high shelf, каждый со своей частотой и усилением. Q mid bell оценивается по эпохе
+  (API/Hybrid/Detroit более широкий буст и узкий срез; SSL широкий буст; MCI Q от частоты) — во многом
+  поэтому два пульта с «одинаковым» EQ звучат по-разному.</p>
+  <h3>Tape, Gloss, Lux</h3>
+  <p><strong>Tape</strong> добавляет wow/flutter, немного драйва и softener — клей ленточного магнитофона
+  80-х. <strong>Gloss</strong> сглаживает верх (сколько «воздуха» убрано). <strong>Lux</strong> —
+  усилитель транзиентов/воздуха — «яркость без резкости».</p>
+  <h3>Выход и VU</h3>
+  <p>После выходного трансформатора и регуляторов характера <strong>slew-лимитер</strong> и
+    <strong>кубический soft clip</strong> ловят пики, затем makeup и <strong>Volume</strong> задают
+  финальный уровень в hard clip. <strong>VU</strong> читает выход после фейдера как реальную стрелку
+  2-го порядка (инерция, лёгкий переброс) — показывает, что пульт реально выдаёт, а не сухой вход.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Семнадцать эпох</h2>
+  <p>Каждая эпоха — полный голос пульта. Таблица перечисляет характер трансформатора (насыщение
+  сердечника / асимметрия / гистерезис, шкала 0–1) и семейство насыщения.</p>
+  <table>
+    <thead><tr><th>#</th><th>Эпоха</th><th>Вход (sat/асим/гист)</th><th>Выход (sat/асим/гист)</th><th>Насыщение</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Neve 1073</td><td>0.050 / 0.030 / 0.120</td><td>0.065 / 0.025 / 0.100</td><td>Ламповый soft-clip</td></tr>
+      <tr><td>1</td><td>API 500</td><td>0.070 / 0.040 / 0.060</td><td>0.080 / 0.020 / 0.050</td><td>Slew + синус</td></tr>
+      <tr><td>2</td><td>SSL 4000G</td><td>0.040 / 0.050 / 0.140</td><td>0.050 / 0.045 / 0.130</td><td>Кубическое смягчение</td></tr>
+      <tr><td>3</td><td>Neve ISA</td><td>0.050 / 0.030 / 0.120</td><td>0.060 / 0.025 / 0.100</td><td>Эксп. soft-clip ±0.95</td></tr>
+      <tr><td>4</td><td>Mackie VLZ</td><td colspan="2">твёрдотельный — трансформаторы минованы</td><td>Slew + синус</td></tr>
+      <tr><td>5</td><td>EMI REDD</td><td>0.045 / 0.060 / 0.130</td><td>0.050 / 0.055 / 0.125</td><td>Ламповый soft-clip</td></tr>
+      <tr><td>6</td><td>UA Classic</td><td>0.048 / 0.035 / 0.120</td><td>0.060 / 0.025 / 0.100</td><td>Кубическое смягчение</td></tr>
+      <tr><td>7</td><td>Telefunken V72</td><td>0.065 / 0.020 / 0.110</td><td>0.070 / 0.015 / 0.100</td><td>Ламповый soft-clip</td></tr>
+      <tr><td>8</td><td>Helios 69</td><td>0.052 / 0.070 / 0.100</td><td>0.055 / 0.065 / 0.095</td><td>Slew + синус</td></tr>
+      <tr><td>9</td><td>Hybrid</td><td>0.070 / 0.040 / 0.060</td><td>0.065 / 0.025 / 0.100</td><td>Синус-компрессия</td></tr>
+      <tr><td>10</td><td>RCA SR-780</td><td>0.055 / 0.060 / 0.140</td><td>0.062 / 0.035 / 0.105</td><td>Эксп. soft-clip ±0.92</td></tr>
+      <tr><td>11</td><td>Detroit (Motown)</td><td>0.040 / 0.085 / 0.130</td><td>0.058 / 0.030 / 0.100</td><td>Эксп. soft-clip ±0.90</td></tr>
+      <tr><td>12</td><td>Studer 169</td><td>0.020 / 0.015 / 0.040</td><td>0.025 / 0.018 / 0.035</td><td>Ультра-чистый</td></tr>
+      <tr><td>13</td><td>Polar Nordic</td><td>0.045 / 0.028 / 0.090</td><td>0.050 / 0.022 / 0.075</td><td>Ультра-чистый</td></tr>
+      <tr><td>14</td><td>Harrison 32C</td><td>0.015 / 0.012 / 0.030</td><td>0.018 / 0.014 / 0.025</td><td>Ультра-чистый</td></tr>
+      <tr><td>15</td><td>Trident A-Range</td><td>0.030 / 0.015 / 0.040</td><td>0.035 / 0.012 / 0.045</td><td>Эксп. soft-clip ±0.98</td></tr>
+      <tr><td>16</td><td>MCI JH Series</td><td>0.040 / 0.025 / 0.060</td><td>0.055 / 0.028 / 0.080</td><td>Эксп. soft-clip ±0.98</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Погрешность компонентов.</strong> У реального пульта никогда не бывает двух
+  бит-идентичных каналов. ChameleonConsole добавляет малую случайную вариацию насыщения сердечника
+  (<code>inaccuracy.ini</code> на эпоху), так что два экземпляра одной эпохи звучат слегка по-разному —
+  моно-каналы с индивидуальным характером.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Уровни и VU</h2>
+  <p>VU калибруется по эпохе через <code>vu.ini</code> (0 VU ≈ −18 dBFS, верх чуть выше 0 VU). Это
+  <strong>стрелка 2-го порядка</strong>: одна естественная частота из времени установления, с
+  демпфированием, дающим лёгкий переброс реального подвижно-катушечного измерителя. Читает выход после
+  фейдера в дБ, так что на громком проходе стрелка поднимается и успокаивается как у Sifam или Simpson —
+  не почти мгновенный скачок PPM.</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — консольный канал на 17 эпох на FreePascal.</p>
+  <p><a href="index.html">Обзор</a> · <a href="docs.html">Доки</a> · <a href="manual.html">Мануал</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

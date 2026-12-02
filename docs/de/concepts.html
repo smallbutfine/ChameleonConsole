@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Konzepte &amp; Signalweg</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+.chain{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:ui-monospace,Consolas,monospace;font-size:.82em;line-height:1.9;color:#8b949e;overflow-x:auto}
+.chain b{color:#58a6ff}.chain .era{color:#d29922}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Konzepte &amp; Signalweg</p>
+  <nav><a href="index.html">Überblick</a><a href="docs.html">Doku</a><a href="manual.html">Handbuch</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>Ein Kanal, siebzehn Pulte</h2>
+  <p>ChameleonConsole ist ein <strong>mono</strong> Kanalzug. Es ist keine Sammlung
+  getrennter Module, sondern ein Zug, dessen <em>Charakter</em> sich mit der gewählten
+  Konsolen-Ära ändert. Wählt man eine Ära, ändern sich Eingangsübertrager, Sättigung,
+  EQ-Abstimmung und Ausgangsstufe gemeinsam — genau so, wie ein echtes Pult dieser Epoche
+  ein Signal färben würde. Auch Knöpfe und Hintergrund wechseln, sodass der Zug <em>aussieht</em>
+  wie das Pult, nach dem er klingt.</p>
+  <p>Diese Seite richtet sich an Tontechniker. Sie beschreibt, was jede Stufe mit dem Signal
+  macht und was die einzelnen Ären unterscheidet — nicht, wie der Code aufgebaut ist (das steht
+  in <a href="docs.html">Doku</a>).</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Der Signalweg</h2>
+  <p>Jede Ära nutzt dieselbe Topologie. Die Reihenfolge unten ist die tatsächliche Reihenfolge,
+  die das Signal vom Eingang bis zum Ausgangsfader durchläuft:</p>
+  <div class="chain">
+    <b>IN</b> → <b>Trim</b> (Eingangsverstärkung) → <span class="era">2× Oversampling</span> →
+    <b>Eingangsübertrager</b> (Kernsättigung + Asymmetrie + Hysterese) →
+    <b>Preamp-Sättigung</b> (ära-spezifische Kurve) →
+    <b>HPF</b> → <b>LPF</b> →
+    <b>3-Band-EQ</b> (Low-Shelf → Mid-Bell → High-Shelf, alle ZDF State-Variable) →
+    <b>Ausgangsübertrager</b> (Kernsättigung + Asymmetrie + Hysterese) →
+    <b>Tape</b> (optional) → <b>Gloss</b> (Tiefpass-Glättung) → <b>Lux</b> (Transienten/Air) →
+    <b>Slew-Limiter + Soft-Clip</b> → <span class="era">½× Downsampling</span> →
+    <b>Makeup × Volume</b> → <b>Hard-Clip</b> → <b>OUT</b>
+  </div>
+  <div class="note"><strong>Warum 2× Oversampling?</strong> Übertrager und Sättigung erzeugen
+  Oberwellen. Bei doppelter Samplerate liegen die ersten Alias-Produkte weit genug oben, dass
+  die Halbband-FIR-Filter sie entfernen, bevor sie in den Hörbereich zurückfalten. Die Filter
+  (HPF/LPF/EQ) laufen daher in der oversampleten Domäne — deshalb verhalten sich ihre
+  Grenzfrequenzen sauber und „knistern“ nicht beim Durchfahren.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Die Stufen im Detail</h2>
+  <h3>Trim &amp; Drive</h3>
+  <p><strong>Trim</strong> ist eine saubere Eingangsverstärkung (±30 dB) direkt am Eingang, vor
+  jeder Farbe. Damit stellt man ein, wie hart man Übertrager und Sättigung treibt — die „wie laut
+  ins Pult“-Regelung. <strong>Drive</strong> treibt die Preamp-Sättigung härter (und senkt leicht
+  das Makeup, damit der Ausgang vernünftig bleibt) — die „wie hart die Ventile arbeiten“-Regelung.</p>
+  <h3>Eingangs- &amp; Ausgangsübertrager</h3>
+  <p>Jede Ära hat ein Übertragerpaar (Mic/Line-Eingang und Line-Ausgang), definiert durch drei
+  Zahlen: <em>Kernsättigung</em> (wie schnell das Eisen nichtlinear wird), <em>Asymmetrie</em>
+  (der Gleich-/Geradwellen-Bias, der einem Pult sein „Gewicht“ gibt) und <em>Hysterese</em> (das
+  Gedächtnis des Kerns). Ein Solid-State-Pult (Mackie VLZ) umgeht sie schlicht.</p>
+  <h3>Preamp-Sättigung — die Stimme der Ära</h3>
+  <p>Die Sättigungskurve ist der Ort, an dem der „Konsolen-Sound“ überwiegend entsteht. Die
+  Hauptfamilien:</p>
+  <table>
+    <thead><tr><th>Kurvenfamilie</th><th>Ären</th><th>Charakter</th></tr></thead>
+    <tbody>
+      <tr><td>Röhren-Soft-Clip (asymmetrisch, 12AX7)</td><td>Neve 1073, EMI REDD, Telefunken V72</td><td>Warm, rund, gerade Wellen; die klassische „Neve“-Dichte.</td></tr>
+      <tr><td>Slew + Sinus-Kompression</td><td>API 500, Mackie VLZ, Helios 69</td><td>Schnell, punchy, nach vorn; der API-„Snap“.</td></tr>
+      <tr><td>Cube-Erweichung</td><td>SSL 4000G, UA Classic</td><td>Eher sauber mit weichem Knie; der SSL-„Glue“.</td></tr>
+      <tr><td>Exponentieller Soft-Clip (±0.95 / ±0.92 / ±0.9 / ±0.98)</td><td>Neve ISA, RCA SR-780, Detroit, MCI JH</td><td>Kontrollierte Spitzenrundung; von ISA-Weichheit bis MCI-„Slam“.</td></tr>
+      <tr><td>Sinus-Kompression</td><td>Hybrid</td><td>API-Eingang in Neve-Ausgang — das Beste aus beidem.</td></tr>
+      <tr><td>Ultra-clean (keine Sättigung)</td><td>Studer 169, Polar Nordic, Harrison 32C</td><td>Transparent; nur Übertrager und EQ färben.</td></tr>
+    </tbody>
+  </table>
+  <h3>Filter &amp; EQ</h3>
+  <p><strong>HPF</strong> und <strong>LPF</strong> sind Filter mit diskreten Positionen (der Knopf
+  rastet durch wenige musikalische Frequenzen — z. B. HPF Bypass/50/80/160/300 Hz, LPF 6k–22k).
+  Das <strong>3-Band-EQ</strong> ist Low-Shelf, Mid-Bell und High-Shelf, je mit Frequenz und Gain.
+  Die Q des Mid-Bell wird je Ära gestimmt (API/Hybrid/Detroit breiteres Boost, engere Senkung; SSL
+  breites Boost; MCI frequenzabhängige Q) — ein großer Teil, warum zwei Pulte mit „gleichem“ EQ
+  dennoch anders klingen.</p>
+  <h3>Tape, Gloss, Lux</h3>
+  <p><strong>Tape</strong> bringt Wow/Flutter, etwas Drive und einen Softener — der 80er-Bandmaschinen-
+  Glue. <strong>Gloss</strong> glättet das Hochtonende (wie viel „Air“ weggelassen wird).
+  <strong>Lux</strong> ist ein Transienten-/Air-Enhancer, der die Differenz zum jüngsten Signal hebt —
+  „Helligkeit ohne Härte“.</p>
+  <h3>Ausgangsstufe &amp; VU</h3>
+  <p>Nach Ausgangsübertrager und den Charakter-Reglern fangen ein <strong>Slew-Limiter</strong> und
+  ein <strong>kubischer Soft-Clip</strong> Spitzen ab, dann setzen Makeup und <strong>Volume</strong>
+  den finalen Pegel in einen Hard-Clip. Das <strong>VU</strong> liest den Post-Fader-Ausgang als echte
+  2.-Ordnung-Nadel (Trägheit, leichter Überschwung) — es zeigt, was das Pult tatsächlich liefert, nicht
+  das trockene Eingangssignal.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Die siebzehn Ären</h2>
+  <p>Jede Ära ist eine vollständige Pult-Stimme. Die Tabelle nennt den Übertrager-Charakter
+  (Kernsättigung / Asymmetrie / Hysterese, 0–1) und die Sättigungsfamilie.</p>
+  <table>
+    <thead><tr><th>#</th><th>Ära</th><th>Eingang (sat/asym/hyst)</th><th>Ausgang (sat/asym/hyst)</th><th>Sättigung</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Neve 1073</td><td>0.050 / 0.030 / 0.120</td><td>0.065 / 0.025 / 0.100</td><td>Röhren-Soft-Clip</td></tr>
+      <tr><td>1</td><td>API 500</td><td>0.070 / 0.040 / 0.060</td><td>0.080 / 0.020 / 0.050</td><td>Slew + Sinus</td></tr>
+      <tr><td>2</td><td>SSL 4000G</td><td>0.040 / 0.050 / 0.140</td><td>0.050 / 0.045 / 0.130</td><td>Cube-Erweichung</td></tr>
+      <tr><td>3</td><td>Neve ISA</td><td>0.050 / 0.030 / 0.120</td><td>0.060 / 0.025 / 0.100</td><td>Exp. Soft-Clip ±0.95</td></tr>
+      <tr><td>4</td><td>Mackie VLZ</td><td colspan="2">Solid-State — Übertrager umgangen</td><td>Slew + Sinus</td></tr>
+      <tr><td>5</td><td>EMI REDD</td><td>0.045 / 0.060 / 0.130</td><td>0.050 / 0.055 / 0.125</td><td>Röhren-Soft-Clip</td></tr>
+      <tr><td>6</td><td>UA Classic</td><td>0.048 / 0.035 / 0.120</td><td>0.060 / 0.025 / 0.100</td><td>Cube-Erweichung</td></tr>
+      <tr><td>7</td><td>Telefunken V72</td><td>0.065 / 0.020 / 0.110</td><td>0.070 / 0.015 / 0.100</td><td>Röhren-Soft-Clip</td></tr>
+      <tr><td>8</td><td>Helios 69</td><td>0.052 / 0.070 / 0.100</td><td>0.055 / 0.065 / 0.095</td><td>Slew + Sinus</td></tr>
+      <tr><td>9</td><td>Hybrid</td><td>0.070 / 0.040 / 0.060</td><td>0.065 / 0.025 / 0.100</td><td>Sinus-Kompression</td></tr>
+      <tr><td>10</td><td>RCA SR-780</td><td>0.055 / 0.060 / 0.140</td><td>0.062 / 0.035 / 0.105</td><td>Exp. Soft-Clip ±0.92</td></tr>
+      <tr><td>11</td><td>Detroit (Motown)</td><td>0.040 / 0.085 / 0.130</td><td>0.058 / 0.030 / 0.100</td><td>Exp. Soft-Clip ±0.90</td></tr>
+      <tr><td>12</td><td>Studer 169</td><td>0.020 / 0.015 / 0.040</td><td>0.025 / 0.018 / 0.035</td><td>Ultra-clean</td></tr>
+      <tr><td>13</td><td>Polar Nordic</td><td>0.045 / 0.028 / 0.090</td><td>0.050 / 0.022 / 0.075</td><td>Ultra-clean</td></tr>
+      <tr><td>14</td><td>Harrison 32C</td><td>0.015 / 0.012 / 0.030</td><td>0.018 / 0.014 / 0.025</td><td>Ultra-clean</td></tr>
+      <tr><td>15</td><td>Trident A-Range</td><td>0.030 / 0.015 / 0.040</td><td>0.035 / 0.012 / 0.045</td><td>Exp. Soft-Clip ±0.98</td></tr>
+      <tr><td>16</td><td>MCI JH Series</td><td>0.040 / 0.025 / 0.060</td><td>0.055 / 0.028 / 0.080</td><td>Exp. Soft-Clip ±0.98</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Bauteil-Ungenauigkeit.</strong> Ein echtes Pult hat nie zwei
+  bit-identische Kanäle. ChameleonConsole addiert eine kleine, pro Instanz zufällige Varianz
+  auf die Kernsättigung (<code>inaccuracy.ini</code> je Ära), sodass zwei Instanzen derselben
+  Ära subtil anders klingen — Mono-Züge mit individuellem Charakter.</div>
+</div></section>
+
+<section><div class="container">
+  <h2> Pegel &amp; VU</h2>
+  <p>Das VU wird je Ära durch <code>vu.ini</code> kalibriert (0 VU ≈ −18 dBFS, Vollausschlag
+  etwas über 0 VU). Es ist eine <strong>Nadel 2. Ordnung</strong>: eine natürliche Frequenz aus
+  der Einschwingzeit, mit einem Dämpfungsverhältnis, das den leichten Überschwung eines echten
+  Drehspulmeters ergibt. Es liest den Post-Fader-Ausgang in dB — bei lauter Passage klettert und
+  beruhigt sich die Nadel wie bei einem Sifam oder Simpson, nicht wie der nahezu sofortige PPM-Sprung.</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — ein 17-Ären-Konsolen-Kanalzug in FreePascal.</p>
+  <p><a href="index.html">Überblick</a> · <a href="docs.html">Doku</a> · <a href="manual.html">Handbuch</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

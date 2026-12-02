@@ -1,10 +1,140 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ChameleonConsole — Plugin de tranche de console 17 époques (FreePascal / CLAP)</title><link rel="stylesheet" href="../style.css"><style>.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}</style></head><body>
-<div class="crossbar"><a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a></div>
-<header><div class="container"><h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1><p class="subtitle">Un plugin de tranche mono qui émule 17 époques de console — DSP en FreePascal, CLAP + VST3</p><p class="tagline">De Neve 1073 à MCI JH — balistique réelle, VU calibré, boutons sprite.</p><nav><a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a></nav></div></header>
-<section><div class="container"><h2>Ce que c'est</h2><p>ChameleonConsole est un plugin de tranche mono qui émule le ton et le toucher de 17 époques de console. Le DSP est en FreePascal (EQ/HPF/LPF ZDF, suréchantillonnage 2×, transformateur et bande). Format/GUI en CLAP (VST3 via clap-wrapper).</p><img src="../mockup.png" alt="ChameleonConsole" style="max-width:100%;border:1px solid #30363d;border-radius:8px;margin:15px 0;"/>
-<div class="note">CLAP — De Neve 1073 à MCI JH — balistique réelle, VU calibré, boutons sprite.</div></div></section>
-<section><div class="container"><h2>Formats</h2><table><thead><tr><th>Format</th><th>Platform</th></tr></thead><tbody><tr><td><strong>CLAP</strong></td><td>Win / Linux / macOS</td></tr><tr><td><strong>VST3</strong></td><td>Win / Linux / macOS</td></tr><tr><td><strong>AUv2</strong></td><td>macOS (optional)</td></tr></tbody></table></div></section>
-<section><div class="container"><h2>Fonctionnalités</h2><div class="feature-grid"><div class="feature-card"><h3>17 époques de console</h3><p>Neve 1073 … MCI JH.</p></div><div class="feature-card"><h3>DSP de tranche</h3><p>ZDF EQ/HPF/LPF.</p></div><div class="feature-card"><h3>VU balistique</h3><p>Attack/release + vu.ini.</p></div><div class="feature-card"><h3>GUI sprite</h3><p>Sprite knobs + VU.</p></div><div class="feature-card"><h3>Automatisable</h3><p>15 params.</p></div><div class="feature-card"><h3>Réglable</h3><p>knobs.ini.</p></div></div></div></section>
-<section><div class="container"><h2>Compiler</h2><pre>./build_all.bat</pre><p><a href="../docs.html">Docs</a> · <a href="../manual.html">Manual</a></p></div></section>
-<footer><div class="container"><p>ChameleonConsole.</p><p><a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a></p></div></footer>
-</body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Documentation</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Documentation</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="../zh/index.html">ZH</a></nav>
+  <nav><a href="index.html">Vue d'ensemble</a><a href="concepts.html">Chaîne du signal</a><a href="manual.html">Manuel</a><a href="download.html">Téléchargement</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>Formats</h2>
+  <table>
+    <thead><tr><th>Format</th><th>Plateformes</th><th>Comment il est construit</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CLAP</strong></td><td>Windows / Linux / macOS</td><td>Compilation native FreePascal (x86_64 + arm64 sur macOS).</td></tr>
+      <tr><td><strong>VST3</strong></td><td>Windows / Linux / macOS</td><td>Compilation native clap-wrapper.</td></tr>
+    </tbody>
+  </table>
+  <p>Le CLAP est le format principal ; le VST3 est produit à partir du même CLAP via
+  <a href="https://github.com/free-audio/clap-wrapper">clap-wrapper</a>, de sorte que les deux
+  formats partagent un seul DSP et une seule GUI.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Paramètres (clap.params)</h2>
+  <p>Les 15 paramètres sont automatisables. La GUI écrit les unités natives du DSP ; l'automatisation
+  entrante de l'hôte est appliquée dans <code>process()</code>/<code>flush()</code>, et les
+  modifications de la GUI sont renvoyées à l'hôte sous forme d'événements
+  <code>PARAM_VALUE</code>.</p>
+  <table>
+    <thead><tr><th>ID</th><th>Nom</th><th>Plage</th><th>Unité</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Console</td><td>0–16</td><td>indice d'époque</td></tr>
+      <tr><td>1</td><td>Trim</td><td>−30…30</td><td>dB</td></tr>
+      <tr><td>2</td><td>Drive</td><td>0–1</td><td>normalisé</td></tr>
+      <tr><td>3</td><td>HPF</td><td>0–4</td><td>pas (bypass/50/80/160/300 Hz)</td></tr>
+      <tr><td>4</td><td>LPF</td><td>1000–20000</td><td>Hz</td></tr>
+      <tr><td>5 / 6</td><td>EQ Lo Freq / Gain</td><td>0–3 / −15…15</td><td>pas / dB</td></tr>
+      <tr><td>7 / 8</td><td>EQ Mid Freq / Gain</td><td>0–5 / −15…15</td><td>pas / dB</td></tr>
+      <tr><td>9 / 10</td><td>EQ Hi Freq / Gain</td><td>500–20000 / −15…15</td><td>Hz / dB</td></tr>
+      <tr><td>11</td><td>Lux</td><td>0–1</td><td>normalisé</td></tr>
+      <tr><td>12</td><td>Gloss</td><td>0–1</td><td>normalisé</td></tr>
+      <tr><td>13</td><td>Tape</td><td>0–1</td><td>marche/arrêt</td></tr>
+      <tr><td>14</td><td>Volume</td><td>0–1</td><td>normalisé (−6…+18 dB)</td></tr>
+    </tbody>
+  </table>
+  <div class="note">La GUI convertit la position 0–1 du bouton vers ces unités natives (et inversement)
+  pour chaque paramètre, de sorte que l'hôte, le DSP et le bouton s'accordent sur la même valeur.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Organisation du projet</h2>
+  <table>
+    <thead><tr><th>Fichier</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>clap.pas</code></td><td>ABI CLAP (cœur + paramètres + événements + gui + état + ports audio).</td></tr>
+      <tr><td><code>clapentry.pas</code></td><td>Exporte <code>clap_entry</code>.</td></tr>
+      <tr><td><code>clapplugin.pas</code></td><td>Entrée/fabrique/plugin, 15 paramètres, ports audio, état, câblage de la GUI, collage DSP.</td></tr>
+      <tr><td><code>ChannelStripDSP.pas</code></td><td>Le DSP de la tranche (EQ/HPF/LPF ZDF, suréchantillonnage 2×, transformateur/bande, VU du 2e ordre).</td></tr>
+      <tr><td><code>guiwin.pas</code></td><td>GUI de tranche intégrée (Win32 / X11 / Cocoa) : fond par époque, boutons sprite, VU, étiquette d'époque.</td></tr>
+      <tr><td><code>pngload.pas</code></td><td>Décodage PNG (fcl-image) → bitmap / RGBA.</td></tr>
+      <tr><td><code>hostcb.pas</code></td><td>Aides cdecl + notification de l'hôte.</td></tr>
+      <tr><td><code>build_all.bat</code></td><td>Compilation multi-cibles + wrapper VST3 + déploiement/packaging.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="container">
+  <h2>Chaîne du signal</h2>
+  <p>La topologie du DSP et les différences par époque (transformateurs, familles de saturation,
+  voicing de l'EQ, imprécision des composants) sont documentées dans <a
+  href="concepts.html">Concepts &amp; chaîne du signal</a>.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>GUI &amp; habillage graphique</h2>
+  <p>Assets par époque dans <code>Assets/&lt;époque&gt;/</code> : <code>background.png</code>
+  (90×852), <code>knobs/&lt;fonction&gt;.png</code> (bandes de sprites verticales, 101 images),
+  <code>vu.png</code> (101 images). Chargés relativement à la DLL. Cliquez sur l'étiquette d'époque
+  sous le VU pour changer d'époque ; faites glisser un bouton pour modifier son paramètre. La
+  tranche est fixée à 90×852 (taille native de l'habillage) sur toutes les plateformes.</p>
+  <h3>Calibration du VU — <code>vu.ini</code></h3>
+  <pre>[vu]
+min_db=-40
+max_db=3
+frames=101
+attack_ms=130
+release_ms=130
+damping=0.65</pre>
+  <p>Le DSP fournit un niveau balistique du 2e ordre en dBFS ; la GUI le mappe à une image via cette
+  calibration. 0 VU ≈ −18 dBFS. Voir le <a href="manual.html">manuel</a> pour la balistique.</p>
+  <h3>Réglage des boutons — <code>knobs.ini</code></h3>
+  <pre>[trim]
+curve=linear
+[volume]
+curve=log</pre>
+  <p>Courbe/taper par fonction (linéaire/log/inverse) pour régler la console comme un vieil
+  ingénieur.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>État &amp; compilation</h2>
+  <p><code>clap.state</code> sauvegarde <strong>les 15 paramètres</strong> (ainsi l'époque et
+  chaque valeur de bouton persistent avec le projet). Compilez avec <code>./build_all.bat</code>
+  (CLAP + VST3 Windows + Deploy). Les VST3 macOS/Linux sont des compilations natives
+  clap-wrapper ; le script produit des bundles CLAP/VST3 estampillés par version, des archives et
+  des installateurs pour chaque cible.</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — une tranche de console 17 époques en FreePascal.</p>
+  <p><a href="index.html">Vue d'ensemble</a> · <a href="concepts.html">Chaîne du signal</a> · <a href="manual.html">Manuel</a> · <a href="download.html">Téléchargement</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

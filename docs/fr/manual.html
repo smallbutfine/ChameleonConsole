@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Manuel</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Manuel</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="../zh/index.html">ZH</a></nav>
+  <nav><a href="index.html">Vue d'ensemble</a><a href="concepts.html">Chaîne du signal</a><a href="docs.html">Docs</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>Démarrage rapide</h2>
+  <ol>
+    <li>Installez le plugin (CLAP ou VST3) dans le dossier de plugins de votre DAW, puis relancez l'analyse.</li>
+    <li>Insérez <strong>Chameleon Console</strong> sur un canal mono.</li>
+    <li><strong>Cliquez sur l'étiquette d'époque</strong> sous le VU pour parcourir les 17 consoles jusqu'à obtenir le bon ton.</li>
+    <li>Réglez <strong>Trim</strong> pour la force avec laquelle vous attaquez la console, puis <strong>Drive</strong> pour la force de travail des lampes.</li>
+    <li>Façonnez avec <strong>HPF / LPF</strong> et l'<strong>EQ 3 bandes</strong> ; ajoutez <strong>Lux / Gloss / Tape</strong> à votre goût.</li>
+    <li>Surveillez le <strong>VU</strong> balistique — il montre la sortie post-fader, pas l'entrée sèche.</li>
+  </ol>
+  <div class="note">La tranche est <strong>mono</strong>. Utilisez une instance par canal. L'époque
+  change toute la voix — transformateur, saturation, voicing de l'EQ et étage de sortie — d'un seul
+  coup.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Les boutons, de haut en bas</h2>
+  <table>
+    <thead><tr><th>Bouton</th><th>Plage</th><th>Ce qu'il fait</th></tr></thead>
+    <tbody>
+      <tr><td>Tape</td><td>marche/arrêt</td><td>Glue de magnéto à bande des années 80 : wow/flutter, drive, adoucisseur.</td></tr>
+      <tr><td>Drive</td><td>0–100 %</td><td>Saturation de préampli — à quel point les lampes travaillent.</td></tr>
+      <tr><td>HPF</td><td>bypass / 50 / 80 / 160 / 300 Hz</td><td>Passe-haut — retire le ronflement et le poids.</td></tr>
+      <tr><td>LPF</td><td>6k – 22k Hz</td><td>Passe-bas — adoucit le haut du spectre.</td></tr>
+      <tr><td>Hi Freq / Hi Gain</td><td>Hz / dB</td><td>Plateau haut — air et brillance.</td></tr>
+      <tr><td>Mid Freq / Mid Gain</td><td>Hz / dB</td><td>Cloche médium — présence et corps (Q voisé par époque).</td></tr>
+      <tr><td>Lo Freq / Lo Gain</td><td>Hz / dB</td><td>Plateau bas — chaleur et poids.</td></tr>
+      <tr><td>Volume</td><td>−24…+12 dB</td><td>Fader de sortie vers l'écrêtage dur.</td></tr>
+      <tr><td>Gloss</td><td>0–1</td><td>Lissage du haut du spectre — quelle quantité d'« air » est retirée.</td></tr>
+      <tr><td>Lux</td><td>0–1</td><td>Exaltateur de transitoires/air — de la brillance sans dureté.</td></tr>
+      <tr><td>Trim</td><td>±30 dB</td><td>Gain d'entrée propre vers le transformateur et la saturation (en bas de la tranche, comme sur une vraie console).</td></tr>
+    </tbody>
+  </table>
+  <p>Les boutons sont disposés comme sur une vraie console : les réglages de ton au milieu, le fader
+  de sortie (Volume) en bas, et le Trim d'entrée tout en bas. L'ordre à l'écran n'est qu'une
+  convention visuelle — il ne change pas l'ordre de la chaîne DSP (voir
+  <a href="concepts.html">Chaîne du signal</a>).</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Changer d'époque</h2>
+  <p>L'étiquette sous le VU indique la console courante (p. ex. <em>Neve 1073</em>). <strong>Cliquez
+  dessus</strong> pour passer à l'époque suivante ; le fond, la série de boutons et la face du VU
+  changent tous pour cette console. Un glissement sur l'étiquette ne change <em>pas</em> — seul un
+  vrai clic le fait.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Calibrer le VU — <code>vu.ini</code></h2>
+  <p>Chaque dossier d'époque contient un <code>vu.ini</code> à côté du sprite. Il définit la plage
+  de dB qui mappe l'aiguille et la balistique du mètre :</p>
+  <pre>[vu]
+min_db=-40      ; dBFS au bas de l'échelle
+max_db=3        ; dBFS en haut de l'échelle
+frames=101      ; images du sprite (0..100)
+attack_ms=130   ; établissement du 2e ordre (symétrique)
+release_ms=130
+damping=0.65    ; zeta — plus bas = plus de dépassement</pre>
+  <p><code>attack_ms</code>/<code>release_ms</code> fixent le temps d'établissement de l'aiguille
+  (un vrai VU à bobine mobile met ~300 ms pour 99 %, ~150 ms pour 80 %) ; <code>damping</code> fixe
+  le léger dépassement. Modifiez ces valeurs par époque pour correspondre au mètre que vous voulez
+  donner à cette console.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Régler le taper d'un bouton — <code>knobs.ini</code></h2>
+  <p>Chaque dossier d'époque contient un <code>knobs.ini</code>. Donnez une courbe à n'importe
+  quelle fonction pour que le bouton soit agréable sous les doigts — comme un ingénieur qui peaufine
+  la console à son goût :</p>
+  <pre>[trim]
+curve=linear
+[volume]
+curve=log</pre>
+  <p><code>linear</code>, <code>log</code> (plus de résolution en bas) ou <code>reverse</code>.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Installation</h2>
+  <ul>
+    <li><strong>CLAP :</strong> <code>%LOCALAPPDATA%\Programs\Common\CLAP\</code> (Win), <code>~/.clap/</code> (Linux), <code>~/Library/Audio/Plug-Ins/CLAP/</code> (mac).</li>
+    <li><strong>VST3 :</strong> <code>C:\Program Files\Common Files\VST3\</code> (Win), <code>~/.vst3/</code> (Linux), <code>~/Library/Audio/Plug-Ins/VST3/</code> (mac).</li>
+  </ul>
+  <p>L'installateur vous laisse choisir par utilisateur ou pour tout le système, et CLAP, VST3 ou
+  les deux. Relancez l'analyse des plugins dans votre DAW ; la tranche apparaît sous le nom
+  <strong>Chameleon Console</strong>.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Imprécision des composants — <code>inaccuracy.ini</code></h2>
+  <p>Les canaux d'une vraie console ne sont jamais identiques. <code>inaccuracy.ini</code> (par
+  époque) définit le pourcentage de variance aléatoire des composants appliqué à la saturation de
+  noyau du transformateur, de sorte que deux instances de la même époque sonnent subtilement
+  différemment — des tranches mono avec un caractère individuel.</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — une tranche de console 17 époques en FreePascal.</p>
+  <p><a href="index.html">Vue d'ensemble</a> · <a href="concepts.html">Chaîne du signal</a> · <a href="docs.html">Docs</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

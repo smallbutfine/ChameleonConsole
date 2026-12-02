@@ -3,62 +3,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ChameleonSkeleton — 用 FreePascal 编写的 CLAP 音频插件骨架</title>
+<title>ChameleonConsole — 文档</title>
 <link rel="stylesheet" href="../style.css">
 <style>
-.crossbar { background:#0d1117; border-bottom:1px solid #30363d; padding:10px 20px; text-align:center; font-size:0.85em; letter-spacing:0.5px; }
-.crossbar a { color:#8b949e; text-decoration:none; padding:4px 10px; transition:color 0.2s; font-weight:500; }
-.crossbar a:hover { color:#58a6ff; }
-.crossbar-sep { color:#30363d; margin:0 6px; }
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
 </style>
 </head>
 <body>
 <div class="crossbar">
-  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/ChameleonSkeleton/">Skeleton</a>
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
 </div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">文档</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="index.html">ZH</a></nav>
+  <nav><a href="index.html">概览</a><a href="concepts.html">信号链</a><a href="manual.html">手册</a><a href="download.html">下载</a></nav>
+</div></header>
 
-<header>
-  <div class="container">
-    <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px; height:48px; border-radius:50%; vertical-align:middle; margin-right:10px; border:2px solid #30363d;" /><span class="logo">◉</span> CHAMELEON<span class="accent">SKELETON</span></h1>
-    <p class="subtitle">用 FreePascal 编写的最小化多格式音频插件骨架</p>
-    <p class="tagline">CLAP 优先。通过 clap-wrapper 生成 VST3。位图 GUI。DSP 无需 C++。</p>
-    <nav>
-      <a href="index.html">首页</a> <a href="docs.html">文档</a>
-      <span style="width:100%"></span>
-      <a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a>
-    </nav>
-  </div>
-</header>
+<section><div class="container">
+  <h2>格式</h2>
+  <table>
+    <thead><tr><th>格式</th><th>平台</th><th>构建方式</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CLAP</strong></td><td>Windows / Linux / macOS</td><td>FreePascal 原生构建（macOS 含 x86_64 + arm64）。</td></tr>
+      <tr><td><strong>VST3</strong></td><td>Windows / Linux / macOS</td><td>clap-wrapper 原生构建。</td></tr>
+    </tbody>
+  </table>
+  <p>CLAP 是主格式；VST3 由同一 CLAP 经
+  <a href="https://github.com/free-audio/clap-wrapper">clap-wrapper</a> 生成，两者共用一个 DSP 与一个 GUI。</p>
+</div></section>
 
-<section>
-  <div class="container">
-    <h2>文档</h2>
-    <h3>clap.params</h3>
-    <p>Gain — 0.0 .. 1.0 (default 0.5).</p>
-    <h3>clap.gui</h3>
-    <p>Win32 (GDI) / X11 / Cocoa NSView. PNG: background.png, knob.png.</p>
-    <h3>clap.state</h3>
-    <pre>'C''H''S''1' | version(2) | gain(double) | width(uint32) | height(uint32)</pre>
-    <h3>构建</h3>
-    <pre>./build_all.bat</pre>
-    <p>要求：带交叉编译器的 FreePascal (FPC)、CMake + Ninja + C++ 编译器（用于 VST3 包装器）以及 deps/ 中的 SDK。</p>
-  </div>
-</section>
-<footer>
-  <div class="container">
-    <p>ChameleonSkeleton — 用 FreePascal 编写的 CLAP 音频插件骨架。</p>
-    <p><a href="../index.html">EN</a> · <a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a></p>
-  </div>
-</footer>
+<section><div class="container">
+  <h2>参数 (clap.params)</h2>
+  <p>全部 15 个参数可自动化。GUI 写入 DSP 的原生单位；宿主自动化在
+  <code>process()</code>/<code>flush()</code> 中应用，GUI 更改以 <code>PARAM_VALUE</code> 事件回传宿主。</p>
+  <table>
+    <thead><tr><th>ID</th><th>名称</th><th>范围</th><th>单位</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Console</td><td>0–16</td><td>时代索引</td></tr>
+      <tr><td>1</td><td>Trim</td><td>−30…30</td><td>dB</td></tr>
+      <tr><td>2</td><td>Drive</td><td>0–1</td><td>归一化</td></tr>
+      <tr><td>3</td><td>HPF</td><td>0–4</td><td>档位 (bypass/50/80/160/300 Hz)</td></tr>
+      <tr><td>4</td><td>LPF</td><td>1000–20000</td><td>Hz</td></tr>
+      <tr><td>5 / 6</td><td>EQ Lo Freq / Gain</td><td>0–3 / −15…15</td><td>档位 / dB</td></tr>
+      <tr><td>7 / 8</td><td>EQ Mid Freq / Gain</td><td>0–5 / −15…15</td><td>档位 / dB</td></tr>
+      <tr><td>9 / 10</td><td>EQ Hi Freq / Gain</td><td>500–20000 / −15…15</td><td>Hz / dB</td></tr>
+      <tr><td>11</td><td>Lux</td><td>0–1</td><td>归一化</td></tr>
+      <tr><td>12</td><td>Gloss</td><td>0–1</td><td>归一化</td></tr>
+      <tr><td>13</td><td>Tape</td><td>0–1</td><td>开/关</td></tr>
+      <tr><td>14</td><td>Volume</td><td>0–1</td><td>归一化 (−6…+18 dB)</td></tr>
+    </tbody>
+  </table>
+  <div class="note">GUI 将旋钮的 0–1 位置转换为这些原生单位（反之亦然），因此宿主、DSP 与旋钮在数值上一致。</div>
+</div></section>
+
+<section><div class="container">
+  <h2>项目结构</h2>
+  <table>
+    <thead><tr><th>文件</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>clap.pas</code></td><td>CLAP ABI（core + params + events + gui + state + audio-ports）。</td></tr>
+      <tr><td><code>clapentry.pas</code></td><td>导出 <code>clap_entry</code>。</td></tr>
+      <tr><td><code>clapplugin.pas</code></td><td>Entry/factory/plugin，15 参数、audio-ports、state、GUI、DSP 胶水。</td></tr>
+      <tr><td><code>ChannelStripDSP.pas</code></td><td>DSP（ZDF EQ/HPF/LPF、2× 过采样、变压器/磁带、二阶 VU）。</td></tr>
+      <tr><td><code>guiwin.pas</code></td><td>内嵌 GUI（Win32 / X11 / Cocoa）：时代背景、精灵旋钮、VU、标签。</td></tr>
+      <tr><td><code>pngload.pas</code></td><td>PNG 解码（fcl-image）→ bitmap / RGBA。</td></tr>
+      <tr><td><code>hostcb.pas</code></td><td>cdecl 辅助 + 通知宿主。</td></tr>
+      <tr><td><code>build_all.bat</code></td><td>多目标构建 + VST3 封装 + deploy。</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="container">
+  <h2>信号链</h2>
+  <p>DSP 拓扑与各时代差异（变压器、饱和族、EQ 音色、误差）见
+  <a href="concepts.html">概念与信号链</a>。</p>
+</div></section>
+
+<section><div class="container">
+  <h2>GUI 与素材</h2>
+  <p>各时代素材在 <code>Assets/&lt;era&gt;/</code>：<code>background.png</code>（90×852）、
+  <code>knobs/&lt;function&gt;.png</code>（垂直精灵条，101 帧）、<code>vu.png</code>（101 帧）。相对 DLL 加载。
+  点击 VU 下方标签切换时代；拖动旋钮改变参数。strip 固定 90×852。</p>
+  <h3>VU 校准 — <code>vu.ini</code></h3>
+  <pre>[vu]
+min_db=-40
+max_db=3
+frames=101
+attack_ms=130
+release_ms=130
+damping=0.65</pre>
+  <p>DSP 提供二阶弹道电平（dBFS）；GUI 映射到帧。0 VU ≈ −18 dBFS。</p>
+  <h3>旋钮曲线 — <code>knobs.ini</code></h3>
+  <pre>[trim]
+curve=linear
+[volume]
+curve=log</pre>
+</div></section>
+
+<section><div class="container">
+  <h2>状态与构建</h2>
+  <p><code>clap.state</code> 保存<strong>全部 15 个参数</strong>。构建 <code>./build_all.bat</code>。</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — FreePascal 的 17 时代调音台通道。</p>
+  <p><a href="index.html">概览</a> · <a href="concepts.html">信号链</a> · <a href="manual.html">手册</a> · <a href="download.html">下载</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
 </body>
 </html>

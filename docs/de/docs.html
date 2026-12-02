@@ -3,62 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ChameleonSkeleton — Ein CLAP-Audio-Plugin-Skelett in FreePascal</title>
+<title>ChameleonConsole — Dokumentation</title>
 <link rel="stylesheet" href="../style.css">
 <style>
-.crossbar { background:#0d1117; border-bottom:1px solid #30363d; padding:10px 20px; text-align:center; font-size:0.85em; letter-spacing:0.5px; }
-.crossbar a { color:#8b949e; text-decoration:none; padding:4px 10px; transition:color 0.2s; font-weight:500; }
-.crossbar a:hover { color:#58a6ff; }
-.crossbar-sep { color:#30363d; margin:0 6px; }
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
 </style>
 </head>
 <body>
 <div class="crossbar">
-  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a>
-  <span class="crossbar-sep">|</span>
-  <a href="https://smallbutfine.github.io/ChameleonSkeleton/">Skeleton</a>
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
 </div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Dokumentation</p>
+  <nav><a href="index.html">Überblick</a><a href="concepts.html">Signalweg</a><a href="manual.html">Handbuch</a><a href="download.html">Download</a></nav>
+  <nav><a href="../index.html">EN</a> <a href="index.html">DE</a> <a href="../es/index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="../zh/index.html">ZH</a></nav>
+</div></header>
 
-<header>
-  <div class="container">
-    <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px; height:48px; border-radius:50%; vertical-align:middle; margin-right:10px; border:2px solid #30363d;" /><span class="logo">◉</span> CHAMELEON<span class="accent">SKELETON</span></h1>
-    <p class="subtitle">Ein minimales Multi-Format-Audio-Plugin-Skelett in FreePascal</p>
-    <p class="tagline">CLAP zuerst. VST3 via clap-wrapper. Bitmap-GUI. Kein C++ für die DSP nötig.</p>
-    <nav>
-      <a href="index.html">Start</a> <a href="docs.html">Doku</a>
-      <span style="width:100%"></span>
-      <a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a>
-    </nav>
-  </div>
-</header>
+<section><div class="container">
+  <h2>Formate</h2>
+  <table>
+    <thead><tr><th>Format</th><th>Plattformen</th><th>Wie es gebaut wird</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CLAP</strong></td><td>Windows / Linux / macOS</td><td>Nativer FreePascal-Build (x86_64 + arm64 auf macOS).</td></tr>
+      <tr><td><strong>VST3</strong></td><td>Windows / Linux / macOS</td><td>Nativer clap-wrapper-Build.</td></tr>
+    </tbody>
+  </table>
+  <p>CLAP ist das primäre Format; VST3 wird aus demselben CLAP über
+  <a href="https://github.com/free-audio/clap-wrapper">clap-wrapper</a> erzeugt, sodass beide Formate
+  eine DSP und eine GUI teilen.</p>
+</div></section>
 
-<section>
-  <div class="container">
-    <h2>Dokumentation</h2>
-    <h3>clap.params</h3>
-    <p>Gain — 0.0 .. 1.0 (default 0.5).</p>
-    <h3>clap.gui</h3>
-    <p>Win32 (GDI) / X11 / Cocoa NSView. PNG: background.png, knob.png.</p>
-    <h3>clap.state</h3>
-    <pre>'C''H''S''1' | version(2) | gain(double) | width(uint32) | height(uint32)</pre>
-    <h3>Bauen</h3>
-    <pre>./build_all.bat</pre>
-    <p>Voraussetzungen: FreePascal (FPC) mit Cross-Compilern, CMake + Ninja + ein C++-Compiler (für den VST3-Wrapper) und die SDKs in deps/.</p>
-  </div>
-</section>
-<footer>
-  <div class="container">
-    <p>ChameleonSkeleton — ein CLAP-Audio-Plugin-Skelett in FreePascal.</p>
-    <p><a href="../index.html">EN</a> · <a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a></p>
-  </div>
-</footer>
+<section><div class="container">
+  <h2>Parameter (clap.params)</h2>
+  <p>Alle 15 Parameter sind automatisierbar. Die GUI schreibt die nativen Einheiten der DSP; eingehende
+  Host-Automatisierung wird in <code>process()</code>/<code>flush()</code> angewendet, und GUI-Änderungen
+  werden als <code>PARAM_VALUE</code>-Events an den Host zurückgemeldet.</p>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Bereich</th><th>Einheit</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Console</td><td>0–16</td><td>Ära-Index</td></tr>
+      <tr><td>1</td><td>Trim</td><td>−30…30</td><td>dB</td></tr>
+      <tr><td>2</td><td>Drive</td><td>0–1</td><td>normiert</td></tr>
+      <tr><td>3</td><td>HPF</td><td>0–4</td><td>Schritt (Bypass/50/80/160/300 Hz)</td></tr>
+      <tr><td>4</td><td>LPF</td><td>1000–20000</td><td>Hz</td></tr>
+      <tr><td>5 / 6</td><td>EQ Lo Freq / Gain</td><td>0–3 / −15…15</td><td>Schritt / dB</td></tr>
+      <tr><td>7 / 8</td><td>EQ Mid Freq / Gain</td><td>0–5 / −15…15</td><td>Schritt / dB</td></tr>
+      <tr><td>9 / 10</td><td>EQ Hi Freq / Gain</td><td>500–20000 / −15…15</td><td>Hz / dB</td></tr>
+      <tr><td>11</td><td>Lux</td><td>0–1</td><td>normiert</td></tr>
+      <tr><td>12</td><td>Gloss</td><td>0–1</td><td>normiert</td></tr>
+      <tr><td>13</td><td>Tape</td><td>0–1</td><td>an/aus</td></tr>
+      <tr><td>14</td><td>Volume</td><td>0–1</td><td>normiert (−6…+18 dB)</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Die GUI wandelt die 0–1-Knopfposition pro Parameter in diese nativen Einheiten um
+  (und zurück), sodass Host, DSP und Knopf alle auf demselben Wert stehen.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Projektstruktur</h2>
+  <table>
+    <thead><tr><th>Datei</th><th>Zweck</th></tr></thead>
+    <tbody>
+      <tr><td><code>clap.pas</code></td><td>CLAP-ABI (core + params + events + gui + state + audio-ports).</td></tr>
+      <tr><td><code>clapentry.pas</code></td><td>Exportiert <code>clap_entry</code>.</td></tr>
+      <tr><td><code>clapplugin.pas</code></td><td>Entry/Factory/Plugin, 15 Parameter, Audio-Ports, State, GUI-Verdrahtung, DSP-Anbindung.</td></tr>
+      <tr><td><code>ChannelStripDSP.pas</code></td><td>Die Kanalzug-DSP (ZDF EQ/HPF/LPF, 2× Oversampling, Übertrager/Tape, VU 2. Ordnung).</td></tr>
+      <tr><td><code>guiwin.pas</code></td><td>Eingebettete Strip-GUI (Win32 / X11 / Cocoa): Ära-Hintergrund, Sprite-Knöpfe, VU, Ära-Label.</td></tr>
+      <tr><td><code>pngload.pas</code></td><td>PNG-Dekodierung (fcl-image) → Bitmap / RGBA.</td></tr>
+      <tr><td><code>hostcb.pas</code></td><td>cdecl-Helfer + Host-Benachrichtigung.</td></tr>
+      <tr><td><code>build_all.bat</code></td><td>Multi-Target-Build + VST3-Wrapper + Deploy/Packaging.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="container">
+  <h2>Signalweg</h2>
+  <p>Die DSP-Topologie und die ära-spezifischen Unterschiede (Übertrager, Sättigungsfamilien, EQ-Abstimmung,
+  Bauteil-Ungenauigkeit) sind in <a href="concepts.html">Konzepte &amp; Signalweg</a> dokumentiert.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>GUI &amp; Artwork</h2>
+  <p>Ära-spezifische Assets in <code>Assets/&lt;era&gt;/</code>: <code>background.png</code> (90×852),
+  <code>knobs/&lt;function&gt;.png</code> (vertikale Sprite-Streifen, 101 Frames),
+  <code>vu.png</code> (101 Frames). DLL-relativ geladen. Klicke auf das Ära-Label unter dem VU, um die
+  Ära zu wechseln; ziehe einen Knopf, um seinen Parameter zu ändern. Der Strip ist auf jeder Plattform
+  fix auf 90×852 (die native Größe des Artworks).</p>
+  <h3>VU-Kalibrierung — <code>vu.ini</code></h3>
+  <pre>[vu]
+min_db=-40
+max_db=3
+frames=101
+attack_ms=130
+release_ms=130
+damping=0.65</pre>
+  <p>Die DSP liefert einen Pegel 2. Ordnung in dBFS; die GUI bildet ihn über diese Kalibrierung auf einen
+  Frame ab. 0 VU ≈ −18 dBFS. Siehe das <a href="manual.html">Handbuch</a> für die Ballistik.</p>
+  <h3>Knopf-Abstimmung — <code>knobs.ini</code></h3>
+  <pre>[trim]
+curve=linear
+[volume]
+curve=log</pre>
+  <p>Taper/Kurve je Funktion (linear/log/reverse), damit du das Pult wie ein alter Toningenieur stimmen
+  kannst.</p>
+</div></section>
+
+<section><div class="container">
+  <h2>State &amp; Build</h2>
+  <p><code>clap.state</code> speichert <strong>alle 15 Parameter</strong> (sodass Ära und jeder Knopfwert
+  mit dem Projekt erhalten bleiben). Baue mit <code>./build_all.bat</code> (CLAP + Windows VST3 +
+  Deploy). macOS/Linux VST3 sind native clap-wrapper-Builds; das Skript erzeugt versionsgestempelte
+  CLAP/VST3-Bundles, Archive und Installer für jedes Ziel.</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — ein 17-Ären-Konsolen-Kanalzug in FreePascal.</p>
+  <p><a href="index.html">Überblick</a> · <a href="concepts.html">Signalweg</a> · <a href="manual.html">Handbuch</a> · <a href="download.html">Download</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
 </body>
 </html>

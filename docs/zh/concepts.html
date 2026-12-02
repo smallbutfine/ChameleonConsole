@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — 概念与信号链</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+.chain{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:ui-monospace,Consolas,monospace;font-size:.82em;line-height:1.9;color:#8b949e;overflow-x:auto}
+.chain b{color:#58a6ff}.chain .era{color:#d29922}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">概念与信号链</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="index.html">ZH</a></nav>
+  <nav><a href="index.html">概览</a><a href="docs.html">文档</a><a href="manual.html">手册</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>一个通道，十七个调音台</h2>
+  <p>ChameleonConsole 是一个<strong>单声道</strong>通道。它不是一堆独立模块的<em>合集</em>，而是一个
+  <em>性格</em>随所选调音台时代变化的通道。选定时代后，输入变压器、饱和曲线、EQ 音色与输出级一起改变——
+  正如那个时代真实的调音台会为信号着色的方式。旋钮与背景也随之改变，所以这个通道看起来<em>就是</em>它所
+  模仿的调音台。</p>
+  <p>本页面向音频工程师。它描述每个级对信号做了什么、各时代有何不同——而不是代码如何组织（见
+  <a href="docs.html">文档</a>）。</p>
+</div></section>
+
+<section><div class="container">
+  <h2>信号链</h2>
+  <p>所有时代使用同一拓扑。下面的顺序是信号从输入到输出推子的真实顺序：</p>
+  <div class="chain">
+    <b>IN</b> → <b>Trim</b>（输入增益）→ <span class="era">2× 过采样</span> →
+    <b>输入变压器</b>（铁芯饱和 + 不对称 + 磁滞）→
+    <b>前级饱和</b>（按时代的曲线）→
+    <b>HPF</b> → <b>LPF</b> →
+    <b>三段 EQ</b>（低架 → 中频钟形 → 高架，全部 ZDF 状态变量）→
+    <b>输出变压器</b>（铁芯饱和 + 不对称 + 磁滞）→
+    <b>Tape</b>（可选）→ <b>Gloss</b>（高频平滑）→ <b>Lux</b>（瞬态/空气感）→
+    <b>Slew 限制器 + 软削波</b> → <span class="era">½× 降采样</span> →
+    <b>Makeup × Volume</b> → <b>硬削波</b> → <b>OUT</b>
+  </div>
+  <div class="note"><strong>为什么要 2× 过采样？</strong>变压器与饱和会产生谐波。在两倍采样率下，首个
+  混叠产物被推到足够高，半带 FIR 滤波器能在它们折回可听频段之前将其滤除。因此滤波器（HPF/LPF/EQ）运行
+  在过采样域——它们的截止频率表现平滑，扫动时不会“噼啪”作响。</div>
+</div></section>
+
+<section><div class="container">
+  <h2>各级详解</h2>
+  <h3>Trim 与 Drive</h3>
+  <p><strong>Trim</strong> 是输入处的干净增益（±30 dB），在任何染色之前。它设定你以多大力驱动变压器与
+  饱和——“多大声进入调音台”。<strong>Drive</strong> 推动前级饱和更狠（并随其上升略降 makeup 以保持输出
+  合理）——“电子管工作多苦”。</p>
+  <h3>输入与输出变压器</h3>
+  <p>每个时代都有一对变压器（话筒/线路输入与线路输出），由三个数定义：<em>铁芯饱和</em>、<em>不对称</em>
+  （给调音台“重量”的直流/偶次谐波偏置）与<em>磁滞</em>（铁芯对近期电平的记忆）。固态调音台（Mackie VLZ）
+  直接绕过它们。</p>
+  <h3>前级饱和——时代之声</h3>
+  <table>
+    <thead><tr><th>曲线族</th><th>时代</th><th>性格</th></tr></thead>
+    <tbody>
+      <tr><td>电子管软削波（不对称 12AX7）</td><td>Neve 1073, EMI REDD, Telefunken V72</td><td>温暖、圆润、偶次谐波；经典“Neve”厚度。</td></tr>
+      <tr><td>Slew + 正弦压缩</td><td>API 500, Mackie VLZ, Helios 69</td><td>快速、有冲击力、靠前；API 的“snap”。</td></tr>
+      <tr><td>立方软化</td><td>SSL 4000G, UA Classic</td><td>较干净、膝部柔和；SSL 的“glue”。</td></tr>
+      <tr><td>指数软削波（±0.95 / ±0.92 / ±0.9 / ±0.98）</td><td>Neve ISA, RCA SR-780, Detroit, MCI JH</td><td>受控的峰值圆润；从 ISA 的顺滑到 MCI 的“slam”。</td></tr>
+      <tr><td>正弦压缩</td><td>Hybrid</td><td>API 输入进 Neve 输出——两者之长。</td></tr>
+      <tr><td>超净（无饱和）</td><td>Studer 169, Polar Nordic, Harrison 32C</td><td>透明；只有变压器与 EQ 着色。</td></tr>
+    </tbody>
+  </table>
+  <h3>滤波与 EQ</h3>
+  <p><strong>HPF</strong> 与 <strong>LPF</strong> 是离散档位滤波器（旋钮在少数音乐频率间跳变——例如
+  HPF 旁路/50/80/160/300 Hz，LPF 6k–22k）。<strong>三段 EQ</strong> 为低架、中频钟形与高架，各有频率与增益。
+  中频钟形的 Q 按时代调音（API/Hybrid/Detroit 提升更宽、衰减更窄；SSL 提升宽；MCI Q 随频率）——这正是两台
+  “相同”EQ 的调音台听起来不同的主因之一。</p>
+  <h3>Tape、Gloss、Lux</h3>
+  <p><strong>Tape</strong> 加入 wow/flutter、一点驱动与柔化器——80 年代磁带机的粘合。<strong>Gloss</strong>
+  平滑高频末端（去掉多少“空气”）。<strong>Lux</strong> 是瞬态/空气增强器——“有亮度而不刺耳”。</p>
+  <h3>输出与 VU</h3>
+  <p>在输出变压器与性格控制之后，<strong>slew 限制器</strong>与<strong>立方软削波</strong>抓住峰值，再由
+  makeup 与 <strong>Volume</strong> 设定进入硬削波的最终电平。<strong>VU</strong> 以真正的二阶指针读取
+  推子后输出（惯性、轻微过冲）——显示调音台实际送出的，而非干输入。</p>
+</div></section>
+
+<section><div class="container">
+  <h2>十七个时代</h2>
+  <p>每个时代都是一个完整的调音台之声。下表列出变压器性格（铁芯饱和 / 不对称 / 磁滞，0–1 标度）与饱和族。</p>
+  <table>
+    <thead><tr><th>#</th><th>时代</th><th>输入 (sat/非对称/磁滞)</th><th>输出 (sat/非对称/磁滞)</th><th>饱和</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Neve 1073</td><td>0.050 / 0.030 / 0.120</td><td>0.065 / 0.025 / 0.100</td><td>电子管软削波</td></tr>
+      <tr><td>1</td><td>API 500</td><td>0.070 / 0.040 / 0.060</td><td>0.080 / 0.020 / 0.050</td><td>Slew + 正弦</td></tr>
+      <tr><td>2</td><td>SSL 4000G</td><td>0.040 / 0.050 / 0.140</td><td>0.050 / 0.045 / 0.130</td><td>立方软化</td></tr>
+      <tr><td>3</td><td>Neve ISA</td><td>0.050 / 0.030 / 0.120</td><td>0.060 / 0.025 / 0.100</td><td>指数软削波 ±0.95</td></tr>
+      <tr><td>4</td><td>Mackie VLZ</td><td colspan=\"2\">固态——变压器绕过</td><td>Slew + 正弦</td></tr>
+      <tr><td>5</td><td>EMI REDD</td><td>0.045 / 0.060 / 0.130</td><td>0.050 / 0.055 / 0.125</td><td>电子管软削波</td></tr>
+      <tr><td>6</td><td>UA Classic</td><td>0.048 / 0.035 / 0.120</td><td>0.060 / 0.025 / 0.100</td><td>立方软化</td></tr>
+      <tr><td>7</td><td>Telefunken V72</td><td>0.065 / 0.020 / 0.110</td><td>0.070 / 0.015 / 0.100</td><td>电子管软削波</td></tr>
+      <tr><td>8</td><td>Helios 69</td><td>0.052 / 0.070 / 0.100</td><td>0.055 / 0.065 / 0.095</td><td>Slew + 正弦</td></tr>
+      <tr><td>9</td><td>Hybrid</td><td>0.070 / 0.040 / 0.060</td><td>0.065 / 0.025 / 0.100</td><td>正弦压缩</td></tr>
+      <tr><td>10</td><td>RCA SR-780</td><td>0.055 / 0.060 / 0.140</td><td>0.062 / 0.035 / 0.105</td><td>指数软削波 ±0.92</td></tr>
+      <tr><td>11</td><td>Detroit (Motown)</td><td>0.040 / 0.085 / 0.130</td><td>0.058 / 0.030 / 0.100</td><td>指数软削波 ±0.90</td></tr>
+      <tr><td>12</td><td>Studer 169</td><td>0.020 / 0.015 / 0.040</td><td>0.025 / 0.018 / 0.035</td><td>超净</td></tr>
+      <tr><td>13</td><td>Polar Nordic</td><td>0.045 / 0.028 / 0.090</td><td>0.050 / 0.022 / 0.075</td><td>超净</td></tr>
+      <tr><td>14</td><td>Harrison 32C</td><td>0.015 / 0.012 / 0.030</td><td>0.018 / 0.014 / 0.025</td><td>超净</td></tr>
+      <tr><td>15</td><td>Trident A-Range</td><td>0.030 / 0.015 / 0.040</td><td>0.035 / 0.012 / 0.045</td><td>指数软削波 ±0.98</td></tr>
+      <tr><td>16</td><td>MCI JH Series</td><td>0.040 / 0.025 / 0.060</td><td>0.055 / 0.028 / 0.080</td><td>指数软削波 ±0.98</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>元件误差。</strong>真实调音台从不存在两个逐位相同的通道。ChameleonConsole 对铁芯
+  饱和加入每实例的小随机偏差（<code>inaccuracy.ini</code> 按时代），因此同一时代的两个实例听起来略有不同——
+  单声道通道，各有性格。</div>
+</div></section>
+
+<section><div class="container">
+  <h2>电平与 VU</h2>
+  <p>VU 按时代由 <code>vu.ini</code> 校准（0 VU ≈ −18 dBFS，满刻度略高于 0 VU）。它是<strong>二阶指针</strong>：
+  由稳定时间设定一个自然频率，阻尼比带来真实动圈表轻微的过冲。它以后推子输出（dB）为准，因此在大动态段落指针
+  上升并稳定如 Sifam 或 Simpson——而非 PPM 近乎瞬时的跳变。</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — FreePascal 的 17 时代调音台通道。</p>
+  <p><a href="index.html">概览</a> · <a href="docs.html">文档</a> · <a href="manual.html">手册</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

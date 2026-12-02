@@ -1,10 +1,79 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ChameleonConsole — плагин канала консоли 17 эпох (FreePascal / CLAP)</title><link rel="stylesheet" href="../style.css"><style>.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}</style></head><body>
-<div class="crossbar"><a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span><a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a></div>
-<header><div class="container"><h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1><p class="subtitle">Моно-плагин канала, эмулирующий 17 эпох консоли — DSP на FreePascal, CLAP + VST3</p><p class="tagline">От Neve 1073 до MCI JH — реальная баллистика, калиброванный VU, спрайтовые ручки.</p><nav><a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a></nav></div></header>
-<section><div class="container"><h2>Что это</h2><p>ChameleonConsole — моно-плагин канала, эмулирующий тон и ощущение 17 эпох консоли. DSP на FreePascal (ZDF EQ/HPF/LPF, 2× оверсэмплинг, трансформатор и лента). Формат/GUI — CLAP (VST3 через clap-wrapper).</p><img src="../mockup.png" alt="ChameleonConsole" style="max-width:100%;border:1px solid #30363d;border-radius:8px;margin:15px 0;"/>
-<div class="note">CLAP — От Neve 1073 до MCI JH — реальная баллистика, калиброванный VU, спрайтовые ручки.</div></div></section>
-<section><div class="container"><h2>Форматы</h2><table><thead><tr><th>Format</th><th>Platform</th></tr></thead><tbody><tr><td><strong>CLAP</strong></td><td>Win / Linux / macOS</td></tr><tr><td><strong>VST3</strong></td><td>Win / Linux / macOS</td></tr><tr><td><strong>AUv2</strong></td><td>macOS (optional)</td></tr></tbody></table></div></section>
-<section><div class="container"><h2>Возможности</h2><div class="feature-grid"><div class="feature-card"><h3>17 эпох консоли</h3><p>Neve 1073 … MCI JH.</p></div><div class="feature-card"><h3>DSP канала</h3><p>ZDF EQ/HPF/LPF.</p></div><div class="feature-card"><h3>Баллистический VU</h3><p>Attack/release + vu.ini.</p></div><div class="feature-card"><h3>Спрайтовый GUI</h3><p>Sprite knobs + VU.</p></div><div class="feature-card"><h3>Автоматизируемый</h3><p>15 params.</p></div><div class="feature-card"><h3>Настраиваемый</h3><p>knobs.ini.</p></div></div></div></section>
-<section><div class="container"><h2>Сборка</h2><pre>./build_all.bat</pre><p><a href="../docs.html">Docs</a> · <a href="../manual.html">Manual</a></p></div></section>
-<footer><div class="container"><p>ChameleonConsole.</p><p><a href="../index.html">EN</a> <a href="de/index.html">DE</a> <a href="es/index.html">ES</a> <a href="fr/index.html">FR</a> <a href="pt/index.html">PT</a> <a href="ru/index.html">RU</a> <a href="zh/index.html">ZH</a></p></div></footer>
-</body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Плагин канала на 17 эпох (FreePascal / CLAP)</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header>
+  <div class="container">
+    <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+    <p class="subtitle">Плагин канала с 17 эпохами консолей — DSP на FreePascal, CLAP + VST3</p>
+    <p class="tagline">От Neve 1073 до MCI JH — реальная баллистика, калиброванный VU, спрайтовые ручки.</p>
+    <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="index.html">RU</a> <a href="../zh/index.html">ZH</a></nav>
+    <nav><a href="#overview">Обзор</a><a href="#formats">Форматы</a><a href="#features">Возможности</a><a href="concepts.html">Цепь сигнала</a><a href="docs.html">Доки</a><a href="manual.html">Мануал</a><a href="download.html">Скачать</a></nav>
+  </div>
+</header>
+
+<section id="overview"><div class="container">
+  <h2>Что это</h2>
+  <p>ChameleonConsole — плагин канала <strong>моно</strong>, эмулирующий тон и характер 17 классических
+  эпох консолей — от <strong>Neve 1073</strong> до <strong>MCI JH Series</strong>. DSP написан на
+  FreePascal (ZDF state-variable EQ/HPF/LPF, передискретизация 2×, эмуляция трансформатора и ленты,
+  финальный slew-лимитер). Формат/интерфейс — CLAP (обёрнут в VST3 через clap-wrapper).</p>
+  <img src="../mockup.png" alt="ChameleonConsole channel strip" style="max-width:100%;border:1px solid #30363d;border-radius:8px;margin:15px 0;"/>
+  <div class="note"><strong>Нажмите на метку эпохи</strong> под VU, чтобы сменить консоль. Тяните любую
+  ручку — DAW следует за значением (хост уведомлён).</div>
+</div></section>
+
+<section id="formats"><div class="container">
+  <h2>Форматы</h2>
+  <table>
+    <thead><tr><th>Формат</th><th>Платформа</th><th>Как</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CLAP</strong></td><td>Win / Linux / macOS</td><td>Нативная сборка FreePascal</td></tr>
+      <tr><td><strong>VST3</strong></td><td>Win / Linux / macOS</td><td>clap-wrapper</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="features"><div class="container">
+  <h2>Возможности</h2>
+  <div class="feature-grid">
+    <div class="feature-card"><h3>17 эпох консолей</h3><p>Neve 1073, API 500, SSL 4000G, Neve ISA, Mackie VLZ, EMI REDD, UA Classic, Telefunken V72, Helios 69, Hybrid, RCA SR-780, Detroit, Studer 169, Polar Nordic, Harrison 32C, Trident A-Range, MCI JH.</p></div>
+    <div class="feature-card"><h3>DSP канала</h3><p>Trim, Drive, HPF, LPF, 3-полосный EQ (частота/усиление), Lux, Gloss, Tape, Volume. Фильтры ZDF, передискретизация 2×, трансформатор/лента, slew-лимитер.</p></div>
+    <div class="feature-card"><h3>Баллистический VU</h3><p>Реальная инерция атаки/спада (в DSP), калибровка <code>vu.ini</code> (min/max dB, frames) рядом со спрайтом.</p></div>
+    <div class="feature-card"><h3>Спрайтовый GUI</h3><p>Фон на эпоху, спрайт-ленты ручек по функциям (101 кадр), спрайт VU. Тяните для вращения; клик по метке — смена.</p></div>
+    <div class="feature-card"><h3>Автоматизация</h3><p>Все 15 параметров автоматизируемы; изменения GUI уведомляют хост (<code>request_callback</code>).</p></div>
+    <div class="feature-card"><h3>Настройка</h3><p><code>knobs.ini</code> на эпоху задаёт кривую каждой ручки — настройте пульт как старый инженер.</p></div>
+  </div>
+</div></section>
+
+<section id="build"><div class="container">
+  <h2>Сборка</h2>
+  <pre>./build_all.bat            # CLAP (win/linux/mac) + VST3 Windows + Deploy/
+./build_all.bat --check    # проверка тулчейна</pre>
+  <p>См. <a href="docs.html">доки</a> и <a href="manual.html">мануал</a>.</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — консольный канал на 17 эпох на FreePascal.</p>
+  <p><a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a> · <a href="https://github.com/smallbutfine/ChameleonConsole/releases">Релизы</a> · <a href="https://github.com/free-audio/clap">CLAP</a> · <a href="https://github.com/free-audio/clap-wrapper">clap-wrapper</a></p>
+</div></footer>
+</body>
+</html>

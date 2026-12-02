@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Baixar</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Baixar</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="../zh/index.html">ZH</a></nav>
+  <nav><a href="index.html">Visão geral</a><a href="concepts.html">Cadeia de sinal</a><a href="manual.html">Manual</a><a href="docs.html">Docs</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>Obter o release</h2>
+  <p>Os binários são publicados na
+  <a href="https://github.com/smallbutfine/ChameleonConsole/releases">página de Releases do GitHub</a>.
+  Cada release traz pacotes com versão para cada alvo:</p>
+  <table>
+    <thead><tr><th>Pacote</th><th>Plataforma</th><th>Conteúdo</th></tr></thead>
+    <tbody>
+      <tr><td><code>…-win64-setup.exe</code></td><td>Windows x64</td><td>Instalador Inno Setup (CLAP + VST3).</td></tr>
+      <tr><td><code>…-win64.zip</code></td><td>Windows x64</td><td>CLAP + VST3 + Assets portátil.</td></tr>
+      <tr><td><code>…-linux-x64.tar.gz</code></td><td>Linux x64</td><td>CLAP + VST3 + Assets (bits de execução).</td></tr>
+      <tr><td><code>…-macos-intel.zip</code></td><td>macOS Intel</td><td>Bundle CLAP (x86_64) + Assets.</td></tr>
+      <tr><td><code>…-macos-aarch64.zip</code></td><td>macOS Apple Silicon</td><td>Bundle CLAP (arm64) + Assets.</td></tr>
+    </tbody>
+  </table>
+  <div class="note">O instalador permite <strong>CLAP</strong>, <strong>VST3</strong> ou ambos, por usuário
+  ou sistema. Após instalar, reescaneie; o canal aparece como <strong>Chameleon Console</strong>.</div>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — um canal de console de 17 eras em FreePascal.</p>
+  <p><a href="index.html">Visão geral</a> · <a href="concepts.html">Cadeia de sinal</a> · <a href="manual.html">Manual</a> · <a href="docs.html">Docs</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

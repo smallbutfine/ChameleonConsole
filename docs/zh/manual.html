@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — 手册</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">手册</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="../es/index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="index.html">ZH</a></nav>
+  <nav><a href="index.html">概览</a><a href="concepts.html">信号链</a><a href="docs.html">文档</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>快速开始</h2>
+  <ol>
+    <li>安装插件（CLAP 或 VST3）并在 DAW 中重新扫描。</li>
+    <li>在单声道通道插入 <strong>Chameleon Console</strong>。</li>
+    <li>点击 VU 下方的<strong>时代标签</strong>直到音色合适。</li>
+    <li>设 <strong>Trim</strong>（输入）再设 <strong>Drive</strong>（电子管）。</li>
+    <li>用 <strong>HPF / LPF</strong> 与 <strong>三段 EQ</strong> 塑形；加 <strong>Lux / Gloss / Tape</strong>。</li>
+    <li>看弹道 <strong>VU</strong>（推子后输出，非干信号）。</li>
+  </ol>
+  <div class="note">通道为<strong>单声道</strong>（每通道一个实例）。时代一次性改变整个声音（变压器、饱和、EQ、输出）。</div>
+</div></section>
+
+<section><div class="container">
+  <h2>旋钮（上到下）</h2>
+  <table>
+    <thead><tr><th>旋钮</th><th>范围</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td>Tape</td><td>开/关</td><td>80 年代磁带机粘合：wow/flutter、驱动、柔化。</td></tr>
+      <tr><td>Drive</td><td>0–100 %</td><td>前级饱和——电子管工作强度。</td></tr>
+      <tr><td>HPF</td><td>bypass / 50 / 80 / 160 / 300 Hz</td><td>高通——去嗡声。</td></tr>
+      <tr><td>LPF</td><td>6k – 22k Hz</td><td>低通——柔化高频。</td></tr>
+      <tr><td>Hi Freq / Gain</td><td>Hz / dB</td><td>高架——空气与光泽。</td></tr>
+      <tr><td>Mid Freq / Gain</td><td>Hz / dB</td><td>中频钟形——存在感与厚度（Q 按时代）。</td></tr>
+      <tr><td>Lo Freq / Gain</td><td>Hz / dB</td><td>低架——温暖与重量。</td></tr>
+      <tr><td>Volume</td><td>−24…+12 dB</td><td>输出推子进硬削波。</td></tr>
+      <tr><td>Gloss</td><td>0–1</td><td>高频平滑。</td></tr>
+      <tr><td>Lux</td><td>0–1</td><td>瞬态/空气增强。</td></tr>
+      <tr><td>Trim</td><td>±30 dB</td><td>干净输入增益进变压器/饱和（在最下方，如真实调音台）。</td></tr>
+    </tbody>
+  </table>
+  <p>屏幕顺序仅为视觉约定，不改变 DSP 链顺序（见 <a href="concepts.html">信号链</a>）。</p>
+</div></section>
+
+<section><div class="container">
+  <h2>切换时代与 VU</h2>
+  <p>VU 下方标签显示当前调音台。<strong>点击</strong>进入下一时代；背景、旋钮与 VU 随之改变。在标签上拖动
+  <em>不会</em>切换——只有干净点击才会。</p>
+  <h3>校准 VU — <code>vu.ini</code></h3>
+  <pre>[vu]
+min_db=-40
+max_db=3
+frames=101
+attack_ms=130
+release_ms=130
+damping=0.65</pre>
+  <p><code>attack_ms</code>/<code>release_ms</code> 设定稳定时间（~300 ms 到 99 %，~150 ms 到 80 %）；
+  <code>damping</code> 设定过冲。</p>
+  <h3>曲线 — <code>knobs.ini</code></h3>
+  <pre>[trim]
+curve=linear
+[volume]
+curve=log</pre>
+</div></section>
+
+<section><div class="container">
+  <h2>安装</h2>
+  <ul>
+    <li><strong>CLAP:</strong> <code>%LOCALAPPDATA%\Programs\Common\CLAP\</code> (Win), <code>~/.clap/</code> (Linux), <code>~/Library/Audio/Plug-Ins/CLAP/</code> (mac).</li>
+    <li><strong>VST3:</strong> <code>C:\Program Files\Common Files\VST3\</code> (Win), <code>~/.vst3/</code> (Linux), <code>~/Library/Audio/Plug-Ins/VST3/</code> (mac).</li>
+  </ul>
+</div></section>
+
+<section><div class="container">
+  <h2>元件误差 — <code>inaccuracy.ini</code></h2>
+  <p>按时代的随机偏差百分比使同一时代的两个实例听起来略有不同。</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — FreePascal 的 17 时代调音台通道。</p>
+  <p><a href="index.html">概览</a> · <a href="concepts.html">信号链</a> · <a href="docs.html">文档</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>

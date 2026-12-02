@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChameleonConsole — Manual</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.crossbar{background:#0d1117;border-bottom:1px solid #30363d;padding:10px 20px;text-align:center;font-size:.85em;letter-spacing:.5px}
+.crossbar a{color:#8b949e;text-decoration:none;padding:4px 10px;transition:color .2s;font-weight:500}
+.crossbar a:hover{color:#58a6ff}.crossbar-sep{color:#30363d;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9em}
+th,td{border:1px solid #30363d;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#e6edf3}
+.note{background:#161b22;border-left:3px solid #58a6ff;padding:10px 14px;border-radius:4px;margin:12px 0}
+h3{color:#58a6ff;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="crossbar">
+  <a href="https://smallbutfine.github.io/ChameleonTools/">ChameleonTools</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonDrummer/">Drummer</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/TaraDSP/">TaraDSP</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/stringselectorapp/">StringSelector</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonRecorder/">Recorder</a><span class="crossbar-sep">|</span>
+  <a href="https://smallbutfine.github.io/ChameleonConsole/">Console</a>
+</div>
+<header><div class="container">
+  <h1><img src="../chameleon.jpg" alt="Chameleon" style="width:48px;height:48px;border-radius:50%;vertical-align:middle;margin-right:10px;border:2px solid #30363d;"/>CHAMELEON<span class="accent">CONSOLE</span></h1>
+  <p class="subtitle">Manual</p>
+  <nav><a href="../index.html">EN</a> <a href="../de/index.html">DE</a> <a href="index.html">ES</a> <a href="../fr/index.html">FR</a> <a href="../pt/index.html">PT</a> <a href="../ru/index.html">RU</a> <a href="../zh/index.html">ZH</a></nav>
+  <nav><a href="index.html">Resumen</a><a href="concepts.html">Cadena de señal</a><a href="docs.html">Docs</a></nav>
+</div></header>
+
+<section><div class="container">
+  <h2>Inicio rápido</h2>
+  <ol>
+    <li>Instala el plugin (CLAP o VST3) y reescanea en tu DAW.</li>
+    <li>Inserta <strong>Chameleon Console</strong> en un canal mono.</li>
+    <li><strong>Haz clic en la etiqueta de era</strong> bajo el VU hasta lograr el tono.</li>
+    <li>Ajusta <strong>Trim</strong> (entrada) y luego <strong>Drive</strong> (válvulas).</li>
+    <li>Forma con <strong>HPF / LPF</strong> y el <strong>EQ de 3 bandas</strong>; añade <strong>Lux / Gloss / Tape</strong>.</li>
+    <li>Observa el <strong>VU</strong> balístico (salida post-fader, no la entrada seca).</li>
+  </ol>
+  <div class="note">El canal es <strong>mono</strong> (una instancia por canal). La era cambia toda la voz
+  (transformador, saturación, EQ, salida) a la vez.</div>
+</div></section>
+
+<section><div class="container">
+  <h2>Las perillas (arriba a abajo)</h2>
+  <table>
+    <thead><tr><th>Perilla</th><th>Rango</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>Tape</td><td>on/off</td><td>Glue de grabadora 80s: wow/flutter, drive, softener.</td></tr>
+      <tr><td>Drive</td><td>0–100 %</td><td>Saturación de preamp — dureza de las válvulas.</td></tr>
+      <tr><td>HPF</td><td>bypass / 50 / 80 / 160 / 300 Hz</td><td>High-pass — quitar ronroneo.</td></tr>
+      <tr><td>LPF</td><td>6k – 22k Hz</td><td>Low-pass — suavizar agudos.</td></tr>
+      <tr><td>Hi Freq / Gain</td><td>Hz / dB</td><td>High shelf — aire y brillo.</td></tr>
+      <tr><td>Mid Freq / Gain</td><td>Hz / dB</td><td>Mid bell — presencia y cuerpo (Q por era).</td></tr>
+      <tr><td>Lo Freq / Gain</td><td>Hz / dB</td><td>Low shelf — calidez y peso.</td></tr>
+      <tr><td>Volume</td><td>−24…+12 dB</td><td>Fader de salida al hard clip.</td></tr>
+      <tr><td>Gloss</td><td>0–1</td><td>Suavizado de agudos.</td></tr>
+      <tr><td>Lux</td><td>0–1</td><td>Realzador de transientes/aire.</td></tr>
+      <tr><td>Trim</td><td>±30 dB</td><td>Ganancia de entrada limpia al transformador/saturación (abajo, como en un desk real).</td></tr>
+    </tbody>
+  </table>
+  <p>El orden en pantalla es convención visual — no cambia el orden de la cadena DSP
+  (ver <a href="concepts.html">Cadena de señal</a>).</p>
+</div></section>
+
+<section><div class="container">
+  <h2>Cambiar era y VU</h2>
+  <p>La etiqueta bajo el VU muestra el desk actual. <strong>Clic</strong> pasa a la siguiente era; fondo,
+  perillas y VU cambian. Un arrastre sobre la etiqueta <em>no</em> cambia — solo un clic limpio.</p>
+  <h3>Calibrar VU — <code>vu.ini</code></h3>
+  <pre>[vu]
+min_db=-40
+max_db=3
+frames=101
+attack_ms=130
+release_ms=130
+damping=0.65</pre>
+  <p><code>attack_ms</code>/<code>release_ms</code> fijan el asentamiento (~300 ms a 99 %, ~150 ms a 80 %);
+  <code>damping</code> el sobrepaso.</p>
+  <h3>Taper — <code>knobs.ini</code></h3>
+  <pre>[trim]
+curve=linear
+[volume]
+curve=log</pre>
+</div></section>
+
+<section><div class="container">
+  <h2>Instalación</h2>
+  <ul>
+    <li><strong>CLAP:</strong> <code>%LOCALAPPDATA%\Programs\Common\CLAP\</code> (Win), <code>~/.clap/</code> (Linux), <code>~/Library/Audio/Plug-Ins/CLAP/</code> (mac).</li>
+    <li><strong>VST3:</strong> <code>C:\Program Files\Common Files\VST3\</code> (Win), <code>~/.vst3/</code> (Linux), <code>~/Library/Audio/Plug-Ins/VST3/</code> (mac).</li>
+  </ul>
+</div></section>
+
+<section><div class="container">
+  <h2>Inexactitud — <code>inaccuracy.ini</code></h2>
+  <p>El porcentaje de varianza aleatoria por era hace que dos instancias de la misma era suenen sutilmente distinto.</p>
+</div></section>
+
+<footer><div class="container">
+  <p>ChameleonConsole — un canal de consola de 17 eras en FreePascal.</p>
+  <p><a href="index.html">Resumen</a> · <a href="concepts.html">Cadena de señal</a> · <a href="docs.html">Docs</a> · <a href="https://github.com/smallbutfine/ChameleonConsole">GitHub</a></p>
+</div></footer>
+</body>
+</html>
