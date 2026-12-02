@@ -460,6 +460,34 @@ begin if gw.hwnd<>nil then InvalidateRect(HWND(gw.hwnd), nil, True); end;
   GuiPump must be called from on_main_thread to process X events. }
 uses xlib, x, sysutils, hostcb, fpimage, fpreadpng, classes, IniFiles;
 
+{ Param ranges in the DSP's native units (see ChannelStripDSP). }
+const
+  ParamRangeMin: array[0..14] of Double = (
+    0, -30, 0, 0, 1000, 0, -15, 0, -15, 500, -15, 0, 0, 0, 0);
+  ParamRangeMax: array[0..14] of Double = (
+    16, 30, 1, 4, 20000, 3, 15, 5, 15, 20000, 15, 1, 1, 1, 1);
+
+function NormFromParam(idx: Integer; val: Double): Double;
+var r: Double;
+begin
+  if (idx<0) or (idx>14) then
+  begin if val<0 then r:=0 else if val>1 then r:=1 else r:=val; Exit(r); end;
+  r := (val - ParamRangeMin[idx]) / (ParamRangeMax[idx] - ParamRangeMin[idx]);
+  if r<0 then r:=0 else if r>1 then r:=1;
+  Result:=r;
+end;
+
+function ParamFromNorm(idx: Integer; norm: Double): Double;
+begin
+  if norm<0 then norm:=0 else if norm>1 then norm:=1;
+  if (idx<0) or (idx>14) then Exit(norm);
+  Result := ParamRangeMin[idx] + norm * (ParamRangeMax[idx] - ParamRangeMin[idx]);
+end;
+
+function NormFromDb(db: Double): Double;
+var r: Double;
+begin r := (db + 40.0) / 46.0; if r<0 then r:=0 else if r>1 then r:=1; Result:=r; end;
+
 const
   STRIP_W = 90;
   STRIP_H = 852;
@@ -487,20 +515,20 @@ type
 
 const
   KnobLayout: array[0..NUM_KNOBS-1] of TKnobSpec = (
-    (name:'trim';     param:1;  x:20; y:110),
+    (name:'tape';     param:13; x:20; y:110),
     (name:'drive';    param:2;  x:20; y:162),
     (name:'hpf';      param:3;  x:20; y:214),
     (name:'lpf';      param:4;  x:20; y:266),
-    (name:'eq_lo_f';  param:5;  x:20; y:318),
-    (name:'eq_lo_g';  param:6;  x:20; y:370),
+    (name:'eq_hi_f';  param:9;  x:20; y:318),
+    (name:'eq_hi_g';  param:10; x:20; y:370),
     (name:'eq_mid_f'; param:7;  x:20; y:422),
     (name:'eq_mid_g'; param:8;  x:20; y:474),
-    (name:'eq_hi_f';  param:9;  x:20; y:526),
-    (name:'eq_hi_g';  param:10; x:20; y:578),
-    (name:'lux';      param:11; x:20; y:630),
+    (name:'eq_lo_f';  param:5;  x:20; y:526),
+    (name:'eq_lo_g';  param:6;  x:20; y:578),
+    (name:'volume';   param:14; x:20; y:630),
     (name:'gloss';    param:12; x:20; y:682),
-    (name:'tape';     param:13; x:20; y:734),
-    (name:'volume';   param:14; x:20; y:786)
+    (name:'lux';      param:11; x:20; y:734),
+    (name:'trim';     param:1;  x:20; y:786)
   );
 
 var
@@ -700,7 +728,7 @@ begin
 end;
 
 procedure LoadEra(gw: PGuiWin; era: Integer);
-var i: Integer; d: PDecoded;
+var i: Integer; d: PDecoded; ini: TIniFile;
 begin
   gw^.loadedConsole := era;
   if gw^.bgImg<>nil then begin FreeDecoded(PDecoded(gw^.bgImg)^); Dispose(PDecoded(gw^.bgImg)); gw^.bgImg:=nil; end;
@@ -716,6 +744,15 @@ begin
     gw^.knobImg[i]:=d;
   end;
   ReadVuConfig(AssetPath(EraName(era)+'/vu.ini'), gw^.vuMinDb, gw^.vuMaxDb, gw^.vuFrames);
+  if FileExists(AssetPath(EraName(era)+'/vu.ini')) then
+  begin
+    ini := TIniFile.Create(AssetPath(EraName(era)+'/vu.ini'));
+    try
+      gw^.vuAttackMs := ini.ReadFloat('vu','attack_ms',130);
+      gw^.vuReleaseMs := ini.ReadFloat('vu','release_ms',130);
+      gw^.vuDamping := ini.ReadFloat('vu','damping',0.65);
+    finally ini.Free; end;
+  end;
   ReadKnobsConfig(AssetPath(EraName(era)+'/knobs.ini'), gw^.knobCurve);
 end;
 
@@ -759,8 +796,8 @@ begin
     kd := PDecoded(gw^.knobImg[i])^;
     if kd.h<=0 then Continue;
     frames := kd.h div kd.w; if frames<1 then frames:=1;
-    if gw^.params<>nil then
-      knobFrame := Round(ApplyCurve(Clamp01(PSampleF(gw^.params)[KnobLayout[i].param]), gw^.knobCurve[i])*(frames-1))
+    if (gw^.params<>nil) and (KnobLayout[i].param>=0) then
+      knobFrame := Round(ApplyCurve(NormFromParam(KnobLayout[i].param, PSampleF(gw^.params)[KnobLayout[i].param]), gw^.knobCurve[i])*(frames-1))
     else knobFrame:=0;
     if knobFrame<0 then knobFrame:=0; if knobFrame>=frames then knobFrame:=frames-1;
     fw := kd.w; fh := kd.h div frames; sy := knobFrame*fh;
@@ -777,7 +814,7 @@ begin
     if vd.h>0 then
     begin
       frames := gw^.vuFrames; if frames<1 then frames:=101;
-      if gw^.vu<>nil then vuFrame := Round(Clamp01(gw^.vu^)*(frames-1)) else vuFrame:=0;
+      if gw^.vu<>nil then vuFrame := Round(NormFromDb(gw^.vu^)*(frames-1)) else vuFrame:=0;
       if vuFrame<0 then vuFrame:=0; if vuFrame>=frames then vuFrame:=frames-1;
       fw:=vd.w; fh:=vd.h div frames; sy:=vuFrame*fh;
       for y:=0 to fh-1 do
@@ -876,31 +913,45 @@ begin
       ButtonPress:
         begin
           x:=ev.xbutton.x; y:=ev.xbutton.y;
-          gw.dragging:=False;
+          gw.dragging:=False; gw.downLabel:=False; gw.downY:=y; gw.moved:=False;
+          XGrabPointer(dpy, TWindow(UInt64(gw.hwnd)), 0,
+            PointerMotionMask or ButtonReleaseMask, GrabModeAsync, GrabModeAsync, 0, 0, CurrentTime);
           for i:=0 to NUM_KNOBS-1 do
-            if (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+50) and
+            if (KnobLayout[i].param>=0) and (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+50) and
                (y>=KnobLayout[i].y) and (y<=KnobLayout[i].y+50) then
             begin
               gw.dragging:=True; gw.dragParam:=KnobLayout[i].param; gw.startY:=y;
-              if gw.params<>nil then gw.startVal:=PSampleF(gw.params)[gw.dragParam];
+              if gw.params<>nil then gw.startVal:=NormFromParam(gw.dragParam, PSampleF(gw.params)[gw.dragParam]);
               Break;
             end;
           if (not gw.dragging) and (gw.console<>nil) and (y>=LABEL_Y) and (y<=LABEL_Y+LABEL_H) then
+            gw.downLabel:=True;
+        end;
+      ButtonRelease:
+        begin
+          y:=ev.xbutton.y;
+          if gw.downLabel and (not gw.dragging) and (not gw.moved) and (gw.console<>nil) and
+             (y>=LABEL_Y) and (y<=LABEL_Y+LABEL_H) and (Abs(y-gw.downY)<=4) then
           begin
             era := (Round(gw.console^) + 1) mod 17;
             gw.console^ := era;
             gw.loadedConsole := -1;
             Redraw(@gw);
           end;
+          gw.dragging:=False; gw.downLabel:=False;
+          XUngrabPointer(dpy, CurrentTime);
         end;
-      ButtonRelease: gw.dragging:=False;
       MotionNotify:
-        if gw.dragging and (gw.params<>nil) then
         begin
           y:=ev.xmotion.y;
-          ng:=Clamp01(gw.startVal + (gw.startY - y)/200.0);
-          PSampleF(gw.params)[gw.dragParam] := ng;
-          Redraw(@gw);
+          if Abs(y-gw.downY)>4 then gw.moved:=True;
+          if gw.dragging and (gw.params<>nil) then
+          begin
+            ng:=Clamp01(gw.startVal + (gw.startY - y)/200.0);
+            PSampleF(gw.params)[gw.dragParam] := ParamFromNorm(gw.dragParam, ng);
+            if Assigned(gw.request_cb) then gw.request_cb(gw.host);
+            Redraw(@gw);
+          end;
         end;
     end;
   end;
@@ -911,6 +962,34 @@ end;
   alpha-composited in software, drawn with CoreGraphics. Era label click,
   ini-tunable curves. BEST EFFORT - compile-verified, runtime needs a Mac. }
 uses sysutils, hostcb, fpimage, fpreadpng, classes, IniFiles, dl;
+
+{ Param ranges in the DSP's native units (see ChannelStripDSP). }
+const
+  ParamRangeMin: array[0..14] of Double = (
+    0, -30, 0, 0, 1000, 0, -15, 0, -15, 500, -15, 0, 0, 0, 0);
+  ParamRangeMax: array[0..14] of Double = (
+    16, 30, 1, 4, 20000, 3, 15, 5, 15, 20000, 15, 1, 1, 1, 1);
+
+function NormFromParam(idx: Integer; val: Double): Double;
+var r: Double;
+begin
+  if (idx<0) or (idx>14) then
+  begin if val<0 then r:=0 else if val>1 then r:=1 else r:=val; Exit(r); end;
+  r := (val - ParamRangeMin[idx]) / (ParamRangeMax[idx] - ParamRangeMin[idx]);
+  if r<0 then r:=0 else if r>1 then r:=1;
+  Result:=r;
+end;
+
+function ParamFromNorm(idx: Integer; norm: Double): Double;
+begin
+  if norm<0 then norm:=0 else if norm>1 then norm:=1;
+  if (idx<0) or (idx>14) then Exit(norm);
+  Result := ParamRangeMin[idx] + norm * (ParamRangeMax[idx] - ParamRangeMin[idx]);
+end;
+
+function NormFromDb(db: Double): Double;
+var r: Double;
+begin r := (db + 40.0) / 46.0; if r<0 then r:=0 else if r>1 then r:=1; Result:=r; end;
 
 const
   STRIP_W = 90;
@@ -938,20 +1017,20 @@ type
 
 const
   KnobLayout: array[0..NUM_KNOBS-1] of TKnobSpec = (
-    (name:'trim';     param:1;  x:20; y:110),
+    (name:'tape';     param:13; x:20; y:110),
     (name:'drive';    param:2;  x:20; y:162),
     (name:'hpf';      param:3;  x:20; y:214),
     (name:'lpf';      param:4;  x:20; y:266),
-    (name:'eq_lo_f';  param:5;  x:20; y:318),
-    (name:'eq_lo_g';  param:6;  x:20; y:370),
+    (name:'eq_hi_f';  param:9;  x:20; y:318),
+    (name:'eq_hi_g';  param:10; x:20; y:370),
     (name:'eq_mid_f'; param:7;  x:20; y:422),
     (name:'eq_mid_g'; param:8;  x:20; y:474),
-    (name:'eq_hi_f';  param:9;  x:20; y:526),
-    (name:'eq_hi_g';  param:10; x:20; y:578),
-    (name:'lux';      param:11; x:20; y:630),
+    (name:'eq_lo_f';  param:5;  x:20; y:526),
+    (name:'eq_lo_g';  param:6;  x:20; y:578),
+    (name:'volume';   param:14; x:20; y:630),
     (name:'gloss';    param:12; x:20; y:682),
-    (name:'tape';     param:13; x:20; y:734),
-    (name:'volume';   param:14; x:20; y:786)
+    (name:'lux';      param:11; x:20; y:734),
+    (name:'trim';     param:1;  x:20; y:786)
   );
 
 var
@@ -1153,7 +1232,7 @@ begin
 end;
 
 procedure LoadEra(gw: PGuiWin; era: Integer);
-var i: Integer; d: PDecoded;
+var i: Integer; d: PDecoded; ini: TIniFile;
 begin
   gw^.loadedConsole := era;
   if gw^.bgImg<>nil then begin FreeDecoded(PDecoded(gw^.bgImg)^); Dispose(PDecoded(gw^.bgImg)); gw^.bgImg:=nil; end;
@@ -1169,6 +1248,15 @@ begin
     gw^.knobImg[i]:=d;
   end;
   ReadVuConfig(AssetPath(EraName(era)+'/vu.ini'), gw^.vuMinDb, gw^.vuMaxDb, gw^.vuFrames);
+  if FileExists(AssetPath(EraName(era)+'/vu.ini')) then
+  begin
+    ini := TIniFile.Create(AssetPath(EraName(era)+'/vu.ini'));
+    try
+      gw^.vuAttackMs := ini.ReadFloat('vu','attack_ms',130);
+      gw^.vuReleaseMs := ini.ReadFloat('vu','release_ms',130);
+      gw^.vuDamping := ini.ReadFloat('vu','damping',0.65);
+    finally ini.Free; end;
+  end;
   ReadKnobsConfig(AssetPath(EraName(era)+'/knobs.ini'), gw^.knobCurve);
 end;
 
@@ -1198,8 +1286,8 @@ begin
     kd := PDecoded(gw^.knobImg[i])^;
     if kd.h<=0 then Continue;
     frames := kd.h div kd.w; if frames<1 then frames:=1;
-    if gw^.params<>nil then
-      knobFrame := Round(ApplyCurve(Clamp01(PSampleF(gw^.params)[KnobLayout[i].param]), gw^.knobCurve[i])*(frames-1))
+    if (gw^.params<>nil) and (KnobLayout[i].param>=0) then
+      knobFrame := Round(ApplyCurve(NormFromParam(KnobLayout[i].param, PSampleF(gw^.params)[KnobLayout[i].param]), gw^.knobCurve[i])*(frames-1))
     else knobFrame:=0;
     if knobFrame<0 then knobFrame:=0; if knobFrame>=frames then knobFrame:=frames-1;
     fw := kd.w; fh := kd.h div frames; sy := knobFrame*fh;
@@ -1213,7 +1301,7 @@ begin
     if vd.h>0 then
     begin
       frames := gw^.vuFrames; if frames<1 then frames:=101;
-      if gw^.vu<>nil then vuFrame := Round(Clamp01(gw^.vu^)*(frames-1)) else vuFrame:=0;
+      if gw^.vu<>nil then vuFrame := Round(NormFromDb(gw^.vu^)*(frames-1)) else vuFrame:=0;
       if vuFrame<0 then vuFrame:=0; if vuFrame>=frames then vuFrame:=frames-1;
       fw:=vd.w; fh:=vd.h div frames; sy:=vuFrame*fh;
       for y:=0 to fh-1 do
@@ -1269,49 +1357,59 @@ begin
 end;
 
 procedure chameleon_mouseDown(self: id; _cmd: SEL; ev: id); cdecl;
-var g: PGuiWin; pt: CGPoint; x, y, i, era: Integer;
+var g: PGuiWin; pt: CGPoint; x, y, i: Integer;
 begin
   g := PGuiWin(objc_getAssociatedObject(self, g_key));
   if g = nil then Exit;
   pt := GetViewPoint(self, ev);
   x := Round(pt.x);
   y := STRIP_H - Round(pt.y);   { Cocoa origin is bottom-left; flip to top-left }
-  g^.dragging := False;
+  g^.dragging := False; g^.downLabel := False; g^.downY := y; g^.moved := False;
   for i:=0 to NUM_KNOBS-1 do
-    if (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+50) and
+    if (KnobLayout[i].param>=0) and (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+50) and
        (y>=KnobLayout[i].y) and (y<=KnobLayout[i].y+50) then
     begin
       g^.dragging:=True; g^.dragParam:=KnobLayout[i].param; g^.startY:=y;
-      if g^.params<>nil then g^.startVal:=PSampleF(g^.params)[g^.dragParam];
+      if g^.params<>nil then g^.startVal:=NormFromParam(g^.dragParam, PSampleF(g^.params)[g^.dragParam]);
       Break;
     end;
   if (not g^.dragging) and (g^.console<>nil) and (y>=LABEL_Y) and (y<=LABEL_Y+LABEL_H) then
-  begin
-    era := (Round(g^.console^) + 1) mod 17;
-    g^.console^ := era;
-    g^.loadedConsole := -1;
-    objc_msgSend(self, g_selSetNeedsDisplay, Byte(1));
-  end;
+    g^.downLabel:=True;
 end;
 
 procedure chameleon_mouseDragged(self: id; _cmd: SEL; ev: id); cdecl;
 var g: PGuiWin; pt: CGPoint; y: Integer; ng: Double;
 begin
   g := PGuiWin(objc_getAssociatedObject(self, g_key));
-  if (g = nil) or (not g^.dragging) or (g^.params = nil) then Exit;
+  if g = nil then Exit;
   pt := GetViewPoint(self, ev);
   y := STRIP_H - Round(pt.y);
+  if Abs(y-g^.downY)>4 then g^.moved:=True;
+  if (not g^.dragging) or (g^.params = nil) then Exit;
   ng := Clamp01(g^.startVal + (g^.startY - y)/200.0);
-  PSampleF(g^.params)[g^.dragParam] := ng;
+  PSampleF(g^.params)[g^.dragParam] := ParamFromNorm(g^.dragParam, ng);
   RequestCallbackHost(g^.host);
   objc_msgSend(self, g_selSetNeedsDisplay, Byte(1));
 end;
 
 procedure chameleon_mouseUp(self: id; _cmd: SEL; ev: id); cdecl;
-var g: PGuiWin;
+var g: PGuiWin; pt: CGPoint; y, era: Integer;
 begin
   g := PGuiWin(objc_getAssociatedObject(self, g_key));
-  if g <> nil then g^.dragging := False;
+  if g <> nil then
+  begin
+    pt := GetViewPoint(self, ev);
+    y := STRIP_H - Round(pt.y);
+    if g^.downLabel and (not g^.dragging) and (not g^.moved) and (g^.console<>nil) and
+       (y>=LABEL_Y) and (y<=LABEL_Y+LABEL_H) and (Abs(y-g^.downY)<=4) then
+    begin
+      era := (Round(g^.console^) + 1) mod 17;
+      g^.console^ := era;
+      g^.loadedConsole := -1;
+      objc_msgSend(self, g_selSetNeedsDisplay, Byte(1));
+    end;
+    g^.dragging := False; g^.downLabel := False;
+  end;
 end;
 
 procedure RegisterViewClass;
