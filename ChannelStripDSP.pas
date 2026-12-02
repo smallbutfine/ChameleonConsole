@@ -88,11 +88,16 @@ type
     // --- Transformer Hysterese States ---
     TxInputState, TxInterState, TxOutputState: Double;
 
-    // --- VU-Meter RMS State ---
+    // --- VU-Meter (2nd-order damped needle, per-era ballistics) ---
     VU_RMS: Double;
     VU_Value: Double;
     VU_SampleCounter: Integer;
     VU_UpdateInterval: Integer;
+    VU_Pos: Double;      // needle position (smoothed rectified level)
+    VU_Vel: Double;      // needle velocity
+    VU_AttackMs: Double; // per-era attack time (ms)
+    VU_ReleaseMs: Double;// per-era release time (ms)
+    VU_Damping: Double;  // per-era damping ratio (zeta)
 
     // --- Per-channel analog inaccuracy (age/tolerance drift) ---
     Inaccuracy: Double;   { per-instance random value in [-1,1] }
@@ -353,25 +358,27 @@ end;
 
 procedure UpdateVUMeterFast(var Context: TDSPInstance; Sample: Double; Mode: Integer);
 var
-  Alpha: Double;
-  SampleSq: Double;
+  target, wn, dt, acc: Double;
 begin
-  SampleSq := Sqr(Sample);
-  if SampleSq > Context.VU_RMS then
-    Alpha := GetVUAttackAlpha(Context.SampleRate, Mode)
-  else
-    Alpha := GetVUReleaseAlpha(Context.SampleRate, Mode);
-  Context.VU_RMS := Context.VU_RMS + Alpha * (SampleSq - Context.VU_RMS);
+  { symmetric 2nd-order damped needle: a single wn set by the 99% settling
+    time (release_ms). ~150ms reaches ~80%, ~300ms the last 20% to fullscale. }
+  target := Abs(Sample);
+  if Context.VU_ReleaseMs < 1.0 then Context.VU_ReleaseMs := 300.0;
+  wn := 4.0 / (Context.VU_Damping * (Context.VU_ReleaseMs / 1000.0));
+  dt := 1.0 / Context.SampleRate;
+  acc := wn * wn * (target - Context.VU_Pos) - 2.0 * Context.VU_Damping * wn * Context.VU_Vel;
+  Context.VU_Vel := Context.VU_Vel + acc * dt;
+  Context.VU_Pos := Context.VU_Pos + Context.VU_Vel * dt;
+  if Context.VU_Pos < 0.0 then Context.VU_Pos := 0.0;
 end;
 
 procedure UpdateVUDisplay(var Context: TDSPInstance);
 var
   RMS, DB: Double;
 begin
-  if Context.VU_RMS > 0.0 then
+  if Context.VU_Pos > 0.0 then
   begin
-    RMS := Sqrt(Context.VU_RMS);
-    DB := 20.0 * Log10(RMS / gSoftCeilingFactor);
+    DB := 20.0 * Log10(Context.VU_Pos);
   end
   else
     DB := -40.0;
@@ -535,11 +542,16 @@ begin
   Self^.RngState := g_InstanceCounter * 6364136223846793005 + UInt64(PtrUInt(Self));
   Self^.Inaccuracy := NextRand(Self^.RngState) * 2.0 - 1.0;
 
-  // VU-Ballistik vorbereiten (werden pro Sample in UpdateVUMeterFast gelesen)
+  // VU-Ballistik vorbereiten (2nd-order; per-era Werte werden vom Plugin gesetzt)
   Self^.VU_RMS := 0.0;
   Self^.VU_Value := -40.0;
   Self^.VU_SampleCounter := 0;
   Self^.VU_UpdateInterval := 64;
+  Self^.VU_Pos := 0.0;
+  Self^.VU_Vel := 0.0;
+  Self^.VU_AttackMs := 300.0;
+  Self^.VU_ReleaseMs := 300.0;
+  Self^.VU_Damping := 0.65;
 
   // Design Half-Band FIR für Oversampling
   DesignHalfBandFIR(Self^.FIRCoeffs);
@@ -733,6 +745,19 @@ begin
     TrimDB := Self^.Ports[PORT_TRIM]^;
     if TrimDB > 30.0 then TrimDB := 30.0;
     if TrimDB < -30.0 then TrimDB := -30.0;
+  end;
+
+  { Setup HPF/LPF coefficients. These were never configured, so the ZDF
+    filters were all-zero and ProcessZDF returned silence whenever engaged. }
+  if UseHPF then
+  begin
+    SetupZDFHPF(Self^.FilterHPF, HPFFreq, 0.70710678, SR2x);
+    Self^.AlphaHPF1st := 1.0 - exp(-2.0 * Pi * HPFFreq / SR2x);
+  end;
+  if UseLPF then
+  begin
+    SetupZDFLPF(Self^.FilterLPF, LPFFreq, 0.70710678, SR2x);
+    Self^.AlphaLPF1st := 1.0 - exp(-2.0 * Pi * LPFFreq / SR2x);
   end;
 
   // ========================= AUDIO-LOOP =========================

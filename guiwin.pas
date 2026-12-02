@@ -20,6 +20,7 @@ type
     knobCurve: array[0..13] of Integer; // 0=linear 1=log 2=reverse
     vuBmp: pointer;        // VU sprite strip
     vuMinDb: Double; vuMaxDb: Double; vuFrames: Integer;
+    vuAttackMs: Double; vuReleaseMs: Double; vuDamping: Double;
     dragging: Boolean;
     dragParam: Integer;
     startY: Integer;
@@ -76,7 +77,7 @@ begin
   Result := ParamRangeMin[idx] + norm * (ParamRangeMax[idx] - ParamRangeMin[idx]);
 end;
 
-{ VU_Value is dB in [-40,+6]; map to 0..1 for the needle. }
+{ VU_Value is dB; map to 0..1 for the needle. }
 function NormFromDb(db: Double): Double;
 var r: Double;
 begin r := (db + 40.0) / 46.0; if r<0 then r:=0 else if r>1 then r:=1; Result:=r; end;
@@ -99,23 +100,23 @@ type
   end;
 
 { Knob layout (positions are placeholders - edit freely). param = index into the
-  plugin param array (see clapplugin P_*). }
+  plugin param array (see clapplugin P_*); param < 0 = no function (MODE). }
 const
   KnobLayout: array[0..NUM_KNOBS-1] of TKnobSpec = (
-    (name:'trim';     param:1;  x:20; y:110),
+    (name:'tape';     param:13; x:20; y:110),
     (name:'drive';    param:2;  x:20; y:162),
     (name:'hpf';      param:3;  x:20; y:214),
     (name:'lpf';      param:4;  x:20; y:266),
-    (name:'eq_lo_f';  param:5;  x:20; y:318),
-    (name:'eq_lo_g';  param:6;  x:20; y:370),
+    (name:'eq_hi_f';  param:9;  x:20; y:318),
+    (name:'eq_hi_g';  param:10; x:20; y:370),
     (name:'eq_mid_f'; param:7;  x:20; y:422),
     (name:'eq_mid_g'; param:8;  x:20; y:474),
-    (name:'eq_hi_f';  param:9;  x:20; y:526),
-    (name:'eq_hi_g';  param:10; x:20; y:578),
-    (name:'lux';      param:11; x:20; y:630),
+    (name:'eq_lo_f';  param:5;  x:20; y:526),
+    (name:'eq_lo_g';  param:6;  x:20; y:578),
+    (name:'volume';   param:14; x:20; y:630),
     (name:'gloss';    param:12; x:20; y:682),
-    (name:'tape';     param:13; x:20; y:734),
-    (name:'volume';   param:14; x:20; y:786)
+    (name:'lux';      param:11; x:20; y:734),
+    (name:'trim';     param:1;  x:20; y:786)
   );
 
 var
@@ -263,6 +264,7 @@ var
   bm: BITMAP;
   era, i, frames, knobFrame, vuFrame: Integer;
   path: AnsiString;
+  ini: TIniFile;
   s: ShortString;
   cx, cy: Integer;
 begin
@@ -283,6 +285,16 @@ begin
       gw^.bgBmp := pointer(LoadPngToHBitmap(PAnsiChar(@path[1])));
       path := AssetPath(EraName(era) + '\vu.png');
       gw^.vuBmp := pointer(LoadPngToHBitmap(PAnsiChar(@path[1])));
+      ReadVuConfig(AssetPath(EraName(era) + '\vu.ini'), gw^.vuMinDb, gw^.vuMaxDb, gw^.vuFrames);
+      if FileExists(AssetPath(EraName(era) + '\vu.ini')) then
+      begin
+        ini := TIniFile.Create(AssetPath(EraName(era) + '\vu.ini'));
+        try
+          gw^.vuAttackMs := ini.ReadFloat('vu', 'attack_ms', 130);
+          gw^.vuReleaseMs := ini.ReadFloat('vu', 'release_ms', 300);
+          gw^.vuDamping := ini.ReadFloat('vu', 'damping', 0.65);
+        finally ini.Free; end;
+      end;
       for i := 0 to NUM_KNOBS-1 do
       begin
         path := AssetPath(EraName(era) + '\knobs\' + KnobLayout[i].name + '.png');
@@ -310,7 +322,7 @@ begin
       if gw^.knobBmps[i] = nil then Continue;
       GetObject(HBITMAP(gw^.knobBmps[i]), SizeOf(BITMAP), @bm);
       frames := bm.bmHeight div bm.bmWidth; if frames < 1 then frames := 1;
-      if gw^.params <> nil then
+      if (gw^.params <> nil) and (KnobLayout[i].param>=0) then
         knobFrame := Round(ApplyCurve(NormFromParam(KnobLayout[i].param, PSampleF(gw^.params)[KnobLayout[i].param]), gw^.knobCurve[i]) * (frames-1))
       else knobFrame := 0;
       DrawSprite(mem, HBITMAP(gw^.knobBmps[i]), knobFrame, frames,
@@ -356,7 +368,7 @@ begin
           lp:=Integer(lParam); x:=SmallInt(lp and $FFFF); y:=SmallInt((lp shr 16) and $FFFF);
           gw^.dragging:=False; gw^.downLabel:=False; gw^.downY:=y; gw^.moved:=False;
           for i:=0 to NUM_KNOBS-1 do
-            if (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+64) and (y>=KnobLayout[i].y) and (y<=KnobLayout[i].y+64) then
+            if (KnobLayout[i].param>=0) and (x>=KnobLayout[i].x) and (x<=KnobLayout[i].x+64) and (y>=KnobLayout[i].y) and (y<=KnobLayout[i].y+64) then
             begin
               gw^.dragging:=True; gw^.dragParam:=KnobLayout[i].param; gw^.startY:=y;
               if gw^.params<>nil then gw^.startVal:=NormFromParam(gw^.dragParam, PSampleF(gw^.params)[gw^.dragParam]);

@@ -192,6 +192,12 @@ begin
   else if out64 then pd^.dsp^.Ports[PORT_OUT] := pd^.scratch
   else pd^.dsp^.Ports[PORT_OUT] := nil;
 
+  if pd^.gw.vuAttackMs > 0 then
+  begin
+    pd^.dsp^.VU_AttackMs := pd^.gw.vuAttackMs;
+    pd^.dsp^.VU_ReleaseMs := pd^.gw.vuReleaseMs;
+    pd^.dsp^.VU_Damping := pd^.gw.vuDamping;
+  end;
   run_dsp(pd^.dsp, proc^.frames_count);
   if out64 and (proc^.frames_count>0) then
   begin
@@ -276,16 +282,18 @@ function gui_hide(plugin:pointer): clap_bool; cdecl; begin GuiShow(PPluginData(P
 
 { ---- state ---- }
 function state_save(plugin:pointer; st:PClapOStream):clap_bool; cdecl;
-var pd:PPluginData; buf:array[0..23] of c_byte; total:c_int64; w:c_int64;
+var pd:PPluginData; buf:array[0..67] of c_byte; total:c_int64; w:c_int64; i:Integer;
 begin if st=nil then Exit(False); pd:=PPluginData(PClapPlugin(plugin)^.plugin_data);
-  buf[0]:=67;buf[1]:=72;buf[2]:=83;buf[3]:=49;buf[4]:=2; Move(pd^.params[P_VOLUME],buf[8],SizeOf(c_float));
-  total:=0; while total<24 do begin w:=st^.write_fn(st,@buf[total],24-total); if w<=0 then Exit(False); total:=total+w; end; Result:=True; end;
+  buf[0]:=67;buf[1]:=72;buf[2]:=83;buf[3]:=49;buf[4]:=3;
+  for i:=0 to NUM_PARAMS-1 do Move(pd^.params[i],buf[8+i*4],SizeOf(c_float));
+  total:=0; while total<68 do begin w:=st^.write_fn(st,@buf[total],68-total); if w<=0 then Exit(False); total:=total+w; end; Result:=True; end;
 function state_load(plugin:pointer; st:PClapIStream):clap_bool; cdecl;
-var pd:PPluginData; buf:array[0..23] of c_byte; total:c_int64; r:c_int64; g:c_float;
+var pd:PPluginData; buf:array[0..67] of c_byte; total:c_int64; r:c_int64; i:Integer;
 begin if st=nil then Exit(False); pd:=PPluginData(PClapPlugin(plugin)^.plugin_data); total:=0;
-  while total<24 do begin r:=st^.read_fn(st,@buf[total],24-total); if r<=0 then Exit(False); total:=total+r; end;
-  if not ((buf[0]=67) and (buf[1]=72) and (buf[2]=83) and (buf[3]=49) and (buf[4]=2)) then Exit(False);
-  Move(buf[8],g,SizeOf(c_float)); pd^.params[P_VOLUME]:=g; Result:=True; end;
+  while total<68 do begin r:=st^.read_fn(st,@buf[total],68-total); if r<=0 then Exit(False); total:=total+r; end;
+  if not ((buf[0]=67) and (buf[1]=72) and (buf[2]=83) and (buf[3]=49)) then Exit(False);
+  for i:=0 to NUM_PARAMS-1 do Move(buf[8+i*4],pd^.params[i],SizeOf(c_float));
+  Result:=True; end;
 
 { ---- audio ports ---- }
 function audio_ports_count(plugin: pointer; is_input: clap_bool): c_uint32; cdecl;
